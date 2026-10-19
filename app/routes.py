@@ -454,6 +454,7 @@ MODULE_PLAN_REQUIREMENTS = {
     'main.net_worth': 'starter',
     'main.emergency_fund': 'starter',
     'main.crisis_alerts': 'starter',
+    'main.inflation_rate': 'starter',
     'main.education_fund': 'pro_monthly',
     'main.expense_forecast': 'pro_monthly',
     'main.budget_splitter': 'pro_monthly',
@@ -7202,6 +7203,33 @@ def expense_forecast():
         trend=trend,
         slope=round(slope),
         category_forecast=category_forecast)
+
+
+# ======================== PERSONAL INFLATION RATE ========================
+
+@main.route('/inflation-rate')
+@login_required
+def inflation_rate():
+    from .inflation import compute_personal_inflation, CATEGORY_INFLATION, NATIONAL_CPI_REFERENCE
+    uid = current_user.id
+    today = date.today()
+
+    # 12-month basket + 3 more months for the year-on-year spending comparison
+    since = (today.replace(day=1) - relativedelta(months=15))
+    rows = db.session.query(Expense.date, Expense.category, Expense.amount).filter(
+        Expense.user_id == uid,
+        Expense.date >= since
+    ).all()
+    accounts = db.session.query(BankAccount.account_type, BankAccount.balance, BankAccount.interest_rate).filter(
+        BankAccount.user_id == uid
+    ).all()
+
+    result = compute_personal_inflation(rows, today, accounts)
+
+    return render_template('inflation_rate.html',
+        result=result,
+        category_rates=CATEGORY_INFLATION,
+        national_rate=NATIONAL_CPI_REFERENCE)
 
 
 # ======================== CRISIS ALERTS ========================

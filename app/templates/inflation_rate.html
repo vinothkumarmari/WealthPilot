@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}My Inflation Rate - MyWealthPilot{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h4><span class="material-icons-outlined">trending_up</span> {{ t('My Inflation Rate') }}</h4>
+    <p class="text-muted">{{ t('Official CPI is an average. This is the inflation your family actually feels, based on your own spending.') }}</p>
+</div>
+
+{% if not result %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <span class="material-icons-outlined text-muted" style="font-size:3rem">receipt_long</span>
+        <h5 class="mt-3">{{ t('Add your expenses to see your inflation rate') }}</h5>
+        <p class="text-muted">{{ t('We need at least one month of expenses to calculate it. More months give a more accurate result.') }}</p>
+        <a href="{{ url_for('main.expenses') }}" class="btn btn-primary me-2">{{ t('Add Expenses') }}</a>
+        <a href="{{ url_for('main.bank_statement') }}" class="btn btn-outline-primary">{{ t('Import Bank Statement') }}</a>
+    </div>
+</div>
+{% else %}
+
+{% set higher = result.gap > 0 %}
+<!-- Headline -->
+<div class="row mb-4">
+    <div class="col-lg-5 mb-3">
+        <div class="card text-center h-100" style="border-top:4px solid {% if higher %}var(--bs-danger){% else %}var(--bs-success){% endif %}">
+            <div class="card-body py-4">
+                <div class="text-muted small">{{ t('Your personal inflation rate') }}</div>
+                <div style="font-size:3rem;font-weight:700" class="{% if higher %}text-danger{% else %}text-success{% endif %}">{{ '%.1f'|format(result.personal_rate) }}%</div>
+                <div class="text-muted">{{ t('vs national average') }} {{ '%.1f'|format(result.national_rate) }}%</div>
+                <span class="badge mt-2 {% if higher %}bg-danger{% else %}bg-success{% endif %}">
+                    {% if higher %}+{% endif %}{{ '%.1f'|format(result.gap) }} {{ t('points') }}
+                    {% if higher %}{{ t('higher than CPI') }}{% else %}{{ t('lower than CPI') }}{% endif %}
+                </span>
+                <div class="small text-muted mt-3">{{ t('Based on') }} {{ result.months_of_data }} {{ t('months of your expenses') }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7 mb-3">
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <div class="card h-100" style="border-left:4px solid var(--bs-danger)">
+                    <div class="card-body">
+                        <div class="text-muted small">{{ t('Inflation costs you every year') }}</div>
+                        <h4 class="text-danger">₹{{ result.annual_inflation_cost|inr }}</h4>
+                        <small class="text-muted">{{ t('to buy the same things as last year') }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card h-100" style="border-left:4px solid var(--bs-info)">
+                    <div class="card-body">
+                        <div class="text-muted small">{{ t('Monthly household spending') }}</div>
+                        <h4>₹{{ result.basket_monthly|inr }}</h4>
+                        <small class="text-muted">{{ t('excluding EMIs, savings and investments') }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card h-100" style="border-left:4px solid var(--bs-warning)">
+                    <div class="card-body">
+                        <div class="text-muted small">{{ t('Extra needed per month next year') }}</div>
+                        <h4>₹{{ result.extra_monthly_next_year|inr }}</h4>
+                        <small class="text-muted">{{ t('just to keep the same lifestyle') }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card h-100" style="border-left:4px solid var(--bs-secondary)">
+                    <div class="card-body">
+                        <div class="text-muted small">{{ t('Same lifestyle in 5 years') }}</div>
+                        <h4>₹{{ result.basket_monthly_5y|inr }}{{ t('/month') }}</h4>
+                        <small class="text-muted">{{ t('if prices keep rising at your rate') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- What drives it -->
+    <div class="col-lg-7 mb-3">
+        <div class="card h-100">
+            <div class="card-header"><h6><span class="material-icons-outlined">insights</span> {{ t('What drives your inflation') }}</h6></div>
+            <div class="card-body">
+                <div style="position:relative;height:{{ [result.categories|length * 36, 160]|max }}px">
+                    <canvas id="driversChart"></canvas>
+                </div>
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ t('Category') }}</th>
+                                <th class="text-end">{{ t('Per month') }}</th>
+                                <th class="text-end">{{ t('Share of spending') }}</th>
+                                <th class="text-end">{{ t('Price rise / year') }}</th>
+                                <th class="text-end">{{ t('Share of your inflation') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in result.categories %}
+                            <tr>
+                                <td>{{ t(c.category) }}</td>
+                                <td class="text-end">₹{{ c.monthly|inr }}</td>
+                                <td class="text-end">{{ c.weight_pct }}%</td>
+                                <td class="text-end {% if c.rate > national_rate %}text-danger{% endif %}">{{ '%.1f'|format(c.rate) }}%</td>
+                                <td class="text-end fw-semibold">{{ c.contribution_share_pct }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lifestyle + idle cash -->
+    <div class="col-lg-5 mb-3">
+        <div class="card mb-3">
+            <div class="card-header"><h6><span class="material-icons-outlined">shopping_cart</span> {{ t('Paying more, or buying more?') }}</h6></div>
+            <div class="card-body">
+                {% if result.spending_growth is none %}
+                <p class="text-muted mb-0">{{ t('Keep logging expenses. After 15 months we can compare this year with last year and show how much of the increase is lifestyle, not prices.') }}</p>
+                {% else %}
+                <div class="d-flex justify-content-between"><span>{{ t('Your spending grew') }}</span><strong>{{ '%.1f'|format(result.spending_growth) }}%</strong></div>
+                <div class="d-flex justify-content-between"><span>{{ t('Prices rose (your rate)') }}</span><strong>{{ '%.1f'|format(result.personal_rate) }}%</strong></div>
+                <hr>
+                {% if result.lifestyle_creep > 1 %}
+                <div class="alert alert-warning mb-0 small">
+                    <strong>{{ '%.1f'|format(result.lifestyle_creep) }}% {{ t('lifestyle creep') }}.</strong>
+                    {{ t('You are spending more than inflation alone explains. Review your Wants spending in the budget planner.') }}
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-0 small">{{ t('Your spending is growing in line with prices. Your lifestyle is under control.') }}</div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h6><span class="material-icons-outlined">savings</span> {{ t('Idle cash check') }}</h6></div>
+            <div class="card-body">
+                {% if not result.idle_cash %}
+                <p class="text-muted mb-2">{{ t('Add your savings account balances to see how fast inflation erodes idle cash.') }}</p>
+                <a href="{{ url_for('main.emergency_fund') }}" class="btn btn-sm btn-outline-primary">{{ t('Emergency Fund') }}</a>
+                {% else %}
+                <div class="d-flex justify-content-between"><span>{{ t('Cash in savings accounts') }}</span><strong>₹{{ result.idle_cash|inr }}</strong></div>
+                <div class="d-flex justify-content-between"><span>{{ t('Interest earned') }}</span><strong>{{ '%.1f'|format(result.idle_interest) }}%</strong></div>
+                <div class="d-flex justify-content-between"><span>{{ t('Real return after your inflation') }}</span>
+                    <strong class="{% if result.idle_real_return < 0 %}text-danger{% else %}text-success{% endif %}">{{ '%.1f'|format(result.idle_real_return) }}%</strong></div>
+                {% if result.idle_annual_erosion > 0 %}
+                <div class="alert alert-danger mt-3 mb-0 small">
+                    {{ t('Your idle cash loses about') }} <strong>₹{{ result.idle_annual_erosion|inr }}</strong> {{ t('of buying power every year.') }}
+                    {{ t('Keep 6 months of expenses as an emergency fund and consider options such as sweep-in FDs for the rest.') }}
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions for the top drivers -->
+{% set tips = {
+    'Healthcare': ('medical_services', 'Medical costs rise about 12% a year. A health insurance super top-up is a low-cost way to protect your family from big hospital bills.', 'main.policies', 'Review Policies'),
+    'Insurance': ('shield', 'Premiums rise with medical costs. Review your policies every year and check whether low-return endowment plans are worth keeping.', 'main.policies', 'Review Policies'),
+    'Education': ('school', 'School and college fees rise about 10% a year. Start saving for education early. Every year of delay raises the monthly amount needed.', 'main.education_fund', 'Plan Education Fund'),
+    'Food & Groceries': ('local_grocery_store', 'Food prices rise faster than most things. Track prices before buying and plan monthly bulk purchases of staples.', 'main.price_tracker', 'Track Prices'),
+    'Housing': ('home', 'Rent goes up at every renewal. Plan for a 5 to 10% increase in next year\'s budget.', 'main.budget', 'Open Budget Planner'),
+    'Transportation': ('directions_car', 'Fuel and fares rise steadily. Car pooling, public transport or a fuel rewards card can offset part of it.', 'main.budget', 'Open Budget Planner'),
+} %}
+<div class="card mb-4">
+    <div class="card-header"><h6><span class="material-icons-outlined">tips_and_updates</span> {{ t('How to fight back') }}</h6></div>
+    <div class="card-body">
+        <div class="row">
+            {% for cat in result.top_drivers %}
+            {% set tip = tips.get(cat, ('savings', 'Set a monthly budget for this category so price rises don\'t go unnoticed.', 'main.budget', 'Open Budget Planner')) %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 bg-light">
+                    <div class="card-body">
+                        <h6><span class="material-icons-outlined align-middle me-1">{{ tip[0] }}</span> {{ t(cat) }}</h6>
+                        <p class="small mb-2">{{ t(tip[1]) }}</p>
+                        <a href="{{ url_for(tip[2]) }}" class="btn btn-sm btn-outline-primary">{{ t(tip[3]) }}</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Method -->
+<div class="card">
+    <div class="card-header"><h6><span class="material-icons-outlined">info</span> {{ t('How we calculate this') }}</h6></div>
+    <div class="card-body small">
+        <p>{{ t('Each spending category has its own long-term price rise. We weight these by how much you spend in each category over the last 12 months. EMIs, savings and investments are left out because they are not prices.') }}</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for cat, rate in category_rates.items() %}
+            <span class="badge bg-light text-dark border">{{ t(cat) }}: {{ '%.1f'|format(rate) }}%</span>
+            {% endfor %}
+            <span class="badge bg-light text-dark border">{{ t('Other categories') }}: {{ '%.1f'|format(national_rate) }}%</span>
+        </div>
+        <p class="text-muted mb-0">{{ t('These rates are long-term estimates for Indian households, not live official data. This page is for information only and is not investment advice.') }}</p>
+    </div>
+</div>
+
+{% if result %}
+{% set chart_labels = [] %}
+{% for c in result.categories %}{% set _ = chart_labels.append(t(c.category)) %}{% endfor %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('driversChart');
+    if (!ctx || typeof Chart === 'undefined') return;
+    const textColor = getComputedStyle(document.body).color;
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|tojson }},
+            datasets: [{
+                label: {{ t('Points added to your inflation')|tojson }},
+                data: {{ result.categories|map(attribute='contribution')|list|tojson }},
+                backgroundColor: '#6C5CE7',
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: c => c.parsed.x.toFixed(2) + ' ' + {{ t('points')|tojson }} } }
+            },
+            scales: {
+                x: { ticks: { color: textColor, callback: v => v + '%' }, grid: { color: 'rgba(128,128,128,0.15)' } },
+                y: { ticks: { color: textColor }, grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}
