@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MyWealthPilot — Project Blueprint v1.1.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: #2d3436;
+    line-height: 1.7;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 30px;
+    font-size: 13px;
+}
+
+h1 {
+    color: #6C5CE7;
+    font-size: 26px;
+    border-bottom: 3px solid #6C5CE7;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+h2 {
+    color: #2d3436;
+    font-size: 18px;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 6px;
+    margin-top: 36px;
+    page-break-after: avoid;
+}
+
+h3 {
+    color: #6C5CE7;
+    font-size: 14px;
+    margin-top: 24px;
+    page-break-after: avoid;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 12px;
+    page-break-inside: avoid;
+}
+
+th {
+    background: #6C5CE7;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+}
+
+td {
+    padding: 6px 12px;
+    border: 1px solid #e9ecef;
+    vertical-align: top;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+code {
+    background: #f1f0ff;
+    color: #6C5CE7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+pre {
+    background: #1a1a2e;
+    color: #cdd6f4;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-x: auto;
+    page-break-inside: avoid;
+}
+
+pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
+strong {
+    color: #2d3436;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e9ecef;
+    margin: 28px 0;
+}
+
+ul, ol {
+    padding-left: 22px;
+}
+
+li {
+    margin-bottom: 4px;
+}
+
+p {
+    margin: 8px 0;
+}
+
+/* Print styles */
+@media print {
+    body {
+        margin: 0;
+        padding: 20px;
+        font-size: 11px;
+    }
+    h1 { font-size: 22px; }
+    h2 { font-size: 15px; margin-top: 24px; }
+    h3 { font-size: 12px; }
+    table { font-size: 10px; }
+    th { font-size: 10px; padding: 5px 8px; }
+    td { padding: 4px 8px; }
+    pre { font-size: 10px; padding: 10px 14px; }
+    code { font-size: 10px; }
+
+    @page {
+        size: A4;
+        margin: 1.5cm;
+    }
+}
+
+.print-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #6C5CE7;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(108,92,231,0.4);
+    z-index: 100;
+    font-family: 'Inter', sans-serif;
+}
+.print-btn:hover {
+    background: #5A4BD1;
+}
+@media print {
+    .print-btn { display: none; }
+}
+</style>
+</head>
+<body>
+<h1>MyWealthPilot — Project Blueprint v1.1.0</h1>
+<p><strong>Date:</strong> May 29, 2026<br />
+<strong>Version:</strong> 1.1.0 (Build 4)<br />
+<strong>Domain:</strong> https://mywealthpilot.in<br />
+<strong>Play Store Package:</strong> in.mywealthpilot.twa<br />
+<strong>GitHub:</strong> https://github.com/vinothkumarmari/WealthPilot</p>
+<hr />
+<h2>1. Infrastructure</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Service</th>
+<th>Plan</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Web Hosting</strong></td>
+<td>Render</td>
+<td>Free</td>
+<td>Auto-deploys from GitHub <code>main</code> branch</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>Supabase PostgreSQL</td>
+<td>Free</td>
+<td>500MB storage, unlimited compute, transaction pooler mode</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>mywealthpilot.in</td>
+<td>Custom</td>
+<td>DNS pointing to Render</td>
+</tr>
+<tr>
+<td><strong>SSL/TLS</strong></td>
+<td>Render (auto)</td>
+<td>Free</td>
+<td>HTTPS via Let's Encrypt, auto-renewal</td>
+</tr>
+<tr>
+<td><strong>Android App</strong></td>
+<td>Google Play Store (TWA)</td>
+<td>$25 one-time</td>
+<td>Trusted Web Activity wrapping the website</td>
+</tr>
+<tr>
+<td><strong>Source Control</strong></td>
+<td>GitHub</td>
+<td>Free</td>
+<td>Private repo, auto-deploy on push to <code>main</code></td>
+</tr>
+<tr>
+<td><strong>CDN Assets</strong></td>
+<td>jsDelivr, Google Fonts</td>
+<td>Free</td>
+<td>Bootstrap 5.3, jQuery, Chart.js, DataTables, DM Sans</td>
+</tr>
+<tr>
+<td><strong>Icons</strong></td>
+<td>Google Material Icons</td>
+<td>Free</td>
+<td>Material Icons Outlined</td>
+</tr>
+</tbody>
+</table>
+<h3>Infrastructure Diagram</h3>
+<div class="codehilite"><pre><span></span><code>┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│   Android App    │     │   Web Browser     │     │   PWA (iOS)      │
+│  (Play Store)    │     │   (Desktop)       │     │   (Add to Home)  │
+│  TWA Wrapper     │     │                   │     │                   │
+└───────┬──────────┘     └───────┬───────────┘     └───────┬───────────┘
+        │                        │                          │
+        └────────────────────────┼──────────────────────────┘
+                                 │ HTTPS
+                    ┌────────────▼────────────┐
+                    │    Render Web Service   │
+                    │    (Flask 3.0 / Gunicorn)│
+                    │    Python 3.12.7        │
+                    └────────────┬────────────┘
+                                 │ PostgreSQL
+                    ┌────────────▼────────────┐
+                    │   Supabase PostgreSQL   │
+                    │   (ap-southeast-2)      │
+                    │   Transaction Pooler    │
+                    └─────────────────────────┘
+</code></pre></div>
+
+<h3>Current Limitations (Free Tier)</h3>
+<ul>
+<li>Render free tier sleeps after 15 min inactivity (cold start ~30 seconds)</li>
+<li>Supabase free tier: 500MB database, 1GB file storage</li>
+<li>No Redis configured (rate limiter uses in-memory storage)</li>
+<li>No email service configured (password reset, alert emails not sent)</li>
+</ul>
+<h3>Recommended Upgrades for Scale</h3>
+<table>
+<thead>
+<tr>
+<th>Upgrade</th>
+<th>Cost</th>
+<th>Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Render Starter</td>
+<td>$7/mo</td>
+<td>No sleep, faster deploys, persistent disk</td>
+</tr>
+<tr>
+<td>UptimeRobot</td>
+<td>Free</td>
+<td>Keep Render awake with ping every 5 min</td>
+</tr>
+<tr>
+<td>Resend / SendGrid</td>
+<td>Free tier</td>
+<td>Email notifications, password reset</td>
+</tr>
+<tr>
+<td>Redis (Render)</td>
+<td>$0-7/mo</td>
+<td>Persistent rate limiter, session store</td>
+</tr>
+<tr>
+<td>Supabase Pro</td>
+<td>$25/mo</td>
+<td>8GB DB, daily backups, analytics</td>
+</tr>
+<tr>
+<td>Custom domain email</td>
+<td>~$1/mo</td>
+<td>noreply@mywealthpilot.in</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Technology Stack</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technology</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backend Framework</strong></td>
+<td>Flask</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Python</td>
+<td>3.12.7</td>
+</tr>
+<tr>
+<td><strong>ORM</strong></td>
+<td>SQLAlchemy + Flask-SQLAlchemy</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>PostgreSQL</td>
+<td>15 (Supabase)</td>
+</tr>
+<tr>
+<td><strong>Migrations</strong></td>
+<td>Flask-Migrate (Alembic)</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>Auth</strong></td>
+<td>Flask-Login</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>CSRF</strong></td>
+<td>Flask-WTF</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>Rate Limiting</strong></td>
+<td>Flask-Limiter</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>WSGI Server</strong></td>
+<td>Gunicorn</td>
+<td>Latest</td>
+</tr>
+<tr>
+<td><strong>Frontend</strong></td>
+<td>Bootstrap 5.3.2</td>
+<td>CDN</td>
+</tr>
+<tr>
+<td><strong>Charts</strong></td>
+<td>Chart.js 4.4.1</td>
+<td>CDN</td>
+</tr>
+<tr>
+<td><strong>Data Tables</strong></td>
+<td>DataTables 1.13.7</td>
+<td>CDN</td>
+</tr>
+<tr>
+<td><strong>Font</strong></td>
+<td>DM Sans (mobile) / Inter (desktop)</td>
+<td>Google Fonts</td>
+</tr>
+<tr>
+<td><strong>Icons</strong></td>
+<td>Material Icons Outlined</td>
+<td>Google Fonts</td>
+</tr>
+<tr>
+<td><strong>Android</strong></td>
+<td>Bubblewrap TWA</td>
+<td>1.24.1</td>
+</tr>
+<tr>
+<td><strong>MFA</strong></td>
+<td>TOTP + WebAuthn (py_webauthn)</td>
+<td>Latest</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Project Structure</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">money_manager</span>/
+├── <span class="n">app</span>/
+│   ├── <span class="n">__init__</span>.<span class="n">py</span>              <span class="c1"># App factory, Jinja filters, extensions</span>
+│   ├── <span class="n">models</span>.<span class="n">py</span>                <span class="c1"># 26 SQLAlchemy models (~420 lines)</span>
+│   ├── <span class="n">routes</span>.<span class="n">py</span>                <span class="c1"># 174 routes (~6,526 lines)</span>
+│   ├── <span class="n">translations</span>.<span class="n">py</span>          <span class="c1"># 4-language translations (~1,005 lines)</span>
+│   ├── <span class="n">templates</span>/               <span class="c1"># 76 HTML templates</span>
+│   │   ├── <span class="nb">base</span>.<span class="n">html</span>            <span class="c1"># Master layout (sidebar, topbar, footer)</span>
+│   │   ├── <span class="n">dashboard</span>.<span class="n">html</span>       <span class="c1"># Main dashboard</span>
+│   │   ├── <span class="n">landing</span>.<span class="n">html</span>         <span class="c1"># Public landing page</span>
+│   │   ├── <span class="n">login</span>.<span class="n">html</span>           <span class="c1"># Authentication</span>
+│   │   ├── <span class="n">register</span>.<span class="n">html</span>        <span class="c1"># Registration</span>
+│   │   ├── <span class="n">help_guide</span>.<span class="n">html</span>      <span class="c1"># Help documentation</span>
+│   │   └── ... (<span class="mi">71</span> <span class="n">more</span>)
+│   └── <span class="n">static</span>/
+│       ├── <span class="n">css</span><span class="o">/</span><span class="n">style</span>.<span class="n">css</span>        <span class="c1"># Responsive CSS (~900 lines)</span>
+│       ├── <span class="n">js</span><span class="o">/</span><span class="n">app</span>.<span class="n">js</span>            <span class="c1"># Core JS (sidebar, theme, tooltips)</span>
+│       ├── <span class="n">js</span><span class="o">/</span><span class="n">offline</span>.<span class="n">js</span>        <span class="c1"># Service worker offline support</span>
+│       ├── <span class="n">manifest</span>.<span class="n">json</span>        <span class="c1"># PWA manifest</span>
+│       ├── <span class="n">sw</span>.<span class="n">js</span>                <span class="c1"># Service worker</span>
+│       ├── <span class="n">favicon</span>.<span class="n">svg</span>          <span class="c1"># App icon</span>
+│       └── <span class="n">icons</span>/               <span class="c1"># PWA icons (192x192, 512x512)</span>
+├── <span class="n">android</span>/
+│   ├── <span class="n">mywealthpilot</span>.<span class="n">keystore</span>   <span class="c1"># Android signing key</span>
+│   ├── <span class="nb">release</span>/                 <span class="c1"># Signed AAB/APK files</span>
+│   │   ├── <span class="n">MyWealthPilot-v1</span><span class="mf">.0.0</span>.<span class="n">aab</span>
+│   │   └── <span class="n">MyWealthPilot-v1</span><span class="mf">.1.0</span>.<span class="n">aab</span>
+│   └── <span class="n">twa</span>/                     <span class="c1"># Bubblewrap TWA project</span>
+│       ├── <span class="n">twa-manifest</span>.<span class="n">json</span>    <span class="c1"># TWA configuration</span>
+│       ├── <span class="n">app</span><span class="o">/</span><span class="n">build</span>.<span class="n">gradle</span>     <span class="c1"># Android build config</span>
+│       ├── <span class="n">gradlew</span>.<span class="n">bat</span>          <span class="c1"># Gradle wrapper</span>
+│       └── ...
+├── <span class="n">migrations</span>/                  <span class="c1"># Alembic migration scripts</span>
+├── <span class="n">requirements</span>.<span class="n">txt</span>             <span class="c1"># Python dependencies</span>
+├── <span class="n">render</span>.<span class="n">yaml</span>                  <span class="c1"># Render deployment config</span>
+├── <span class="n">Procfile</span>                     <span class="c1"># Gunicorn process file</span>
+└── .<span class="n">env</span>                         <span class="c1"># Environment variables (not in git)</span>
+</code></pre></div>
+
+<hr />
+<h2>4. Database Models (26 Tables)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>User</strong></td>
+<td>User accounts, profile, subscription, MFA settings</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Income</strong></td>
+<td>Monthly income / salary records</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Expense</strong></td>
+<td>Daily expense tracking with categories</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Budget</strong></td>
+<td>Monthly budget allocations per category</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Loan</strong></td>
+<td>Active loans (home, car, personal, education)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Investment</strong></td>
+<td>Stock, mutual fund, FD, RD investments</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>InsurancePolicy</strong></td>
+<td>Life, health, vehicle insurance policies</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Scheme</strong></td>
+<td>Gold schemes, chit funds, bonds, recurring deposits</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>SIP</strong></td>
+<td>Systematic Investment Plans tracker</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Asset</strong></td>
+<td>Physical and digital assets (property, vehicles)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>FinancialGoal</strong></td>
+<td>Savings goals with target amounts</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>BankAccount</strong></td>
+<td>Bank account balances and statements</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>ProvidentFund</strong></td>
+<td>EPF / PPF / NPS tracking</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>FamilyMember</strong></td>
+<td>Family member profiles for shared planning</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>Notification</strong></td>
+<td>In-app notification system</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>Feedback</strong></td>
+<td>User feedback and suggestions</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>GoldPriceAlert</strong></td>
+<td>Gold/silver price alert thresholds</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>TrackedProduct</strong></td>
+<td>E-commerce product price tracking</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>PriceHistory</strong></td>
+<td>Historical price data for tracked products</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>GlobalPriceSnapshot</strong></td>
+<td>Global gold/silver price snapshots</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>PremiumPayment</strong></td>
+<td>Insurance premium payment records</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>PaymentTransaction</strong></td>
+<td>Subscription payment transactions</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>UserStreak</strong></td>
+<td>Daily login streak tracking</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>UserBadge</strong></td>
+<td>Achievement badges earned by users</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>WealthCard</strong></td>
+<td>Financial trust score (0-1000)</td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>CrisisAlert</strong></td>
+<td>Admin-published financial crisis advisories</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Feature Modules (40+ Features)</h2>
+<h3>5.1 Finance (Free)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard</td>
+<td><code>/dashboard</code></td>
+<td>Financial overview with charts and health score</td>
+</tr>
+<tr>
+<td>Income &amp; Salary</td>
+<td><code>/income</code></td>
+<td>Track monthly income sources</td>
+</tr>
+<tr>
+<td>Expenses</td>
+<td><code>/expenses</code></td>
+<td>Daily expense tracking with categories</td>
+</tr>
+<tr>
+<td>Bank Statement</td>
+<td><code>/bank-statement</code></td>
+<td>CSV/PDF import with auto-categorization</td>
+</tr>
+<tr>
+<td>Budget Planner</td>
+<td><code>/budget</code></td>
+<td>Monthly budget vs actual spending</td>
+</tr>
+<tr>
+<td>Loans</td>
+<td><code>/loans</code></td>
+<td>Loan tracking with EMI schedules</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Investments (Mixed Access)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Access</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Investments</td>
+<td><code>/investments</code></td>
+<td>Free</td>
+<td>Stock, MF, FD, RD portfolio</td>
+</tr>
+<tr>
+<td>Policies</td>
+<td><code>/policies</code></td>
+<td>Pro</td>
+<td>Insurance policy management</td>
+</tr>
+<tr>
+<td>Schemes &amp; Bonds</td>
+<td><code>/schemes</code></td>
+<td>Pro</td>
+<td>Gold schemes, chit funds, bonds</td>
+</tr>
+<tr>
+<td>SIP Tracker</td>
+<td><code>/sips</code></td>
+<td>Pro</td>
+<td>SIP tracking with returns</td>
+</tr>
+<tr>
+<td>Gold &amp; Silver</td>
+<td><code>/gold-silver</code></td>
+<td>Free</td>
+<td>Live gold/silver prices (India)</td>
+</tr>
+<tr>
+<td>Global Gold</td>
+<td><code>/global-gold-prices</code></td>
+<td>Free</td>
+<td>International gold prices</td>
+</tr>
+<tr>
+<td>Gold Prediction</td>
+<td><code>/gold-prediction</code></td>
+<td>Pro</td>
+<td>AI-based gold price forecast</td>
+</tr>
+<tr>
+<td>Assets</td>
+<td><code>/assets</code></td>
+<td>Pro</td>
+<td>Physical asset management</td>
+</tr>
+<tr>
+<td>Goals</td>
+<td><code>/goals</code></td>
+<td>Free</td>
+<td>Financial goal tracking</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 Tools &amp; Info (Mixed Access)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Access</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tax Planning</td>
+<td><code>/tax-planning</code></td>
+<td>Pro</td>
+<td>Section 80C/80D deduction planner</td>
+</tr>
+<tr>
+<td>ITR Guide</td>
+<td><code>/itr-guide</code></td>
+<td>Pro</td>
+<td>Income tax return filing guide</td>
+</tr>
+<tr>
+<td>Calculators</td>
+<td><code>/calculators</code></td>
+<td>Free</td>
+<td>SIP, EMI, FD, compound interest</td>
+</tr>
+<tr>
+<td>Price Tracker</td>
+<td><code>/price-tracker</code></td>
+<td>Free</td>
+<td>E-commerce product price tracking</td>
+</tr>
+<tr>
+<td>AI Suggestions</td>
+<td><code>/suggestions</code></td>
+<td>Pro</td>
+<td>Personalized financial advice</td>
+</tr>
+<tr>
+<td>AI Playbooks</td>
+<td><code>/ai-playbooks</code></td>
+<td>Pro</td>
+<td>Step-by-step financial strategies</td>
+</tr>
+<tr>
+<td>Future Planner</td>
+<td><code>/future-planner</code></td>
+<td>Pro</td>
+<td>Long-term wealth projection</td>
+</tr>
+<tr>
+<td>Business Ideas</td>
+<td><code>/business-ideas</code></td>
+<td>Pro</td>
+<td>AI-generated business ideas</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td><code>/reports</code></td>
+<td>Pro</td>
+<td>Financial reports and analytics</td>
+</tr>
+<tr>
+<td>Rate Monitor</td>
+<td><code>/rate-monitor</code></td>
+<td>Pro</td>
+<td>FD/RD/savings interest rate tracker</td>
+</tr>
+<tr>
+<td>Govt Schemes</td>
+<td><code>/govt-schemes</code></td>
+<td>Pro</td>
+<td>Central &amp; state government schemes</td>
+</tr>
+<tr>
+<td>Indian Budget</td>
+<td><code>/indian-budget</code></td>
+<td>Free</td>
+<td>Union budget highlights</td>
+</tr>
+<tr>
+<td>Achievements</td>
+<td><code>/achievements</code></td>
+<td>Free</td>
+<td>Gamification badges and streaks</td>
+</tr>
+<tr>
+<td>WealthCard</td>
+<td><code>/wealthcard</code></td>
+<td>Free</td>
+<td>Financial trust score card</td>
+</tr>
+<tr>
+<td>What-If Simulator</td>
+<td><code>/what-if-simulator</code></td>
+<td>Free</td>
+<td>Financial scenario analysis</td>
+</tr>
+</tbody>
+</table>
+<h3>5.4 Planning (New in v1.1.0)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Access</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Net Worth</td>
+<td><code>/net-worth</code></td>
+<td>Free</td>
+<td>Asset vs liability dashboard</td>
+</tr>
+<tr>
+<td>Emergency Fund</td>
+<td><code>/emergency-fund</code></td>
+<td>Free</td>
+<td>6-month expense coverage tracker</td>
+</tr>
+<tr>
+<td>Education Fund</td>
+<td><code>/education-fund</code></td>
+<td>Pro</td>
+<td>Inflation-adjusted education cost planner</td>
+</tr>
+<tr>
+<td>Debt Planner</td>
+<td><code>/debt-planner</code></td>
+<td>Pro</td>
+<td>Snowball/avalanche debt payoff strategies</td>
+</tr>
+<tr>
+<td>Budget Splitter</td>
+<td><code>/budget-splitter</code></td>
+<td>Pro</td>
+<td>50/30/20 rule income allocation</td>
+</tr>
+<tr>
+<td>Expense Forecast</td>
+<td><code>/expense-forecast</code></td>
+<td>Pro</td>
+<td>6-month trend with linear regression forecast</td>
+</tr>
+<tr>
+<td>Crisis Alerts</td>
+<td><code>/crisis-alerts</code></td>
+<td>Free</td>
+<td>Admin-published financial crisis advisories</td>
+</tr>
+</tbody>
+</table>
+<h3>5.5 Family (Family Plan)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Family Members</td>
+<td><code>/family-members</code></td>
+<td>Add/manage family member profiles</td>
+</tr>
+<tr>
+<td>Family Dashboard</td>
+<td><code>/family-dashboard</code></td>
+<td>Combined family financial view</td>
+</tr>
+<tr>
+<td>Joint Goals</td>
+<td><code>/joint-goals</code></td>
+<td>Shared savings goals</td>
+</tr>
+<tr>
+<td>Shared Expenses</td>
+<td><code>/shared-expenses</code></td>
+<td>Split expenses among family</td>
+</tr>
+<tr>
+<td>Member Investments</td>
+<td><code>/member-investments</code></td>
+<td>Per-member investment tracking</td>
+</tr>
+<tr>
+<td>Retirement Planner</td>
+<td><code>/retirement-planner</code></td>
+<td>Retirement corpus calculator</td>
+</tr>
+<tr>
+<td>Insurance Analyzer</td>
+<td><code>/insurance-analyzer</code></td>
+<td>Coverage adequacy analysis</td>
+</tr>
+<tr>
+<td>Custom Reports</td>
+<td><code>/custom-reports</code></td>
+<td>Custom financial reports</td>
+</tr>
+<tr>
+<td>Priority Support</td>
+<td><code>/priority-support</code></td>
+<td>Priority support channel</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. Subscription System</h2>
+<h3>Tiers</h3>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Price</th>
+<th>Key Features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Starter</strong></td>
+<td>Free</td>
+<td>Dashboard, Income, Expenses, Budget, Loans, Investments, Goals, Calculators, Net Worth, Emergency Fund, Crisis Alerts</td>
+</tr>
+<tr>
+<td><strong>Pro Monthly</strong></td>
+<td>₹99/mo</td>
+<td>All Starter + AI tools, Tax Planning, Reports, Education Fund, Debt Planner, Budget Splitter, Expense Forecast</td>
+</tr>
+<tr>
+<td><strong>Family Monthly</strong></td>
+<td>₹199/mo</td>
+<td>All Pro + Family features, Custom Reports, Priority Support</td>
+</tr>
+</tbody>
+</table>
+<h3>Access Control</h3>
+<ul>
+<li><code>@subscription_required('pro_monthly')</code> decorator on pro routes</li>
+<li><code>has_access()</code> template function for UI lock icons</li>
+<li><code>MODULE_PLAN_REQUIREMENTS</code> dict in routes.py maps features to plans</li>
+</ul>
+<hr />
+<h2>7. Localization</h2>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Code</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td>en</td>
+<td>100% (default)</td>
+</tr>
+<tr>
+<td>Tamil</td>
+<td>ta</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Hindi</td>
+<td>hi</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Telugu</td>
+<td>te</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>1,005 lines in <code>translations.py</code></li>
+<li><code>t()</code> function in templates for translation</li>
+<li>Language selection in user profile</li>
+</ul>
+<hr />
+<h2>8. Security</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td>Flask-Login session-based</td>
+</tr>
+<tr>
+<td>Password Hashing</td>
+<td>Werkzeug (pbkdf2:sha256)</td>
+</tr>
+<tr>
+<td>CSRF Protection</td>
+<td>Flask-WTF CSRFProtect</td>
+</tr>
+<tr>
+<td>Rate Limiting</td>
+<td>Flask-Limiter (in-memory)</td>
+</tr>
+<tr>
+<td>MFA (2FA)</td>
+<td>TOTP (Google Authenticator) + WebAuthn (fingerprint/security key)</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>Render auto-SSL (Let's Encrypt)</td>
+</tr>
+<tr>
+<td>Cookie Consent</td>
+<td>Essential cookies only, GDPR-style banner</td>
+</tr>
+<tr>
+<td>Input Validation</td>
+<td>WTForms + SQLAlchemy parameterized queries</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Android App (TWA)</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package ID</td>
+<td><code>in.mywealthpilot.twa</code></td>
+</tr>
+<tr>
+<td>Version Name</td>
+<td>1.1.0</td>
+</tr>
+<tr>
+<td>Version Code</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Min SDK</td>
+<td>21 (Android 5.0)</td>
+</tr>
+<tr>
+<td>Target SDK</td>
+<td>35 (Android 15)</td>
+</tr>
+<tr>
+<td>Orientation</td>
+<td>Portrait</td>
+</tr>
+<tr>
+<td>Start URL</td>
+<td><code>/dashboard</code></td>
+</tr>
+<tr>
+<td>Theme Color</td>
+<td>#6C5CE7</td>
+</tr>
+<tr>
+<td>Keystore</td>
+<td><code>android/mywealthpilot.keystore</code> (alias: mywealthpilot)</td>
+</tr>
+<tr>
+<td>Build Tool</td>
+<td>Bubblewrap CLI 1.24.1</td>
+</tr>
+<tr>
+<td>Digital Asset Links</td>
+<td><code>/.well-known/assetlinks.json</code> served from Flask</td>
+</tr>
+</tbody>
+</table>
+<h3>Build Commands</h3>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>android/twa
+bubblewrap<span class="w"> </span>build
+<span class="c1"># Enter keystore password when prompted</span>
+<span class="c1"># Outputs: app-release-bundle.aab + app-release-signed.apk</span>
+</code></pre></div>
+
+<hr />
+<h2>10. Deployment Workflow</h2>
+<h3>Normal Bug Fix / Feature Update (No AAB needed)</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">Edit</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="n">locally</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="n">add</span><span class="w"> </span><span class="o">-</span><span class="n">A</span><span class="w"> </span><span class="err">&amp;&amp;</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="n">commit</span><span class="w"> </span><span class="o">-</span><span class="n">m</span><span class="w"> </span><span class="s">&quot;fix: description&quot;</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="n">push</span><span class="w"> </span><span class="ow">or</span><span class="n">igin</span><span class="w"> </span><span class="n">main</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">Render</span><span class="w"> </span><span class="n">auto</span><span class="o">-</span><span class="n">deploys</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="err">~</span><span class="mf">2</span><span class="w"> </span><span class="n">minutes</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">All</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="ow">And</span><span class="n">roid</span><span class="p">)</span><span class="w"> </span><span class="n">see</span><span class="w"> </span><span class="n">changes</span><span class="w"> </span><span class="n">immediately</span>
+</code></pre></div>
+
+<h3>Android TWA Update (New AAB needed)</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">Edit</span><span class="w"> </span><span class="n">twa</span><span class="o">-</span><span class="n">manifest</span><span class="o">.</span><span class="n">json</span><span class="w"> </span><span class="p">(</span><span class="n">version</span><span class="p">,</span><span class="w"> </span><span class="n">icon</span><span class="p">,</span><span class="w"> </span><span class="n">theme</span><span class="p">,</span><span class="w"> </span><span class="n">etc</span><span class="o">.</span><span class="p">)</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">cd</span><span class="w"> </span><span class="n">android</span><span class="o">/</span><span class="n">twa</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">bubblewrap</span><span class="w"> </span><span class="n">build</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">Enter</span><span class="w"> </span><span class="n">keystore</span><span class="w"> </span><span class="n">password</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">Upload</span><span class="w"> </span><span class="n">app</span><span class="o">-</span><span class="n">release</span><span class="o">-</span><span class="n">bundle</span><span class="o">.</span><span class="n">aab</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">Play</span><span class="w"> </span><span class="n">Console</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">Create</span><span class="w"> </span><span class="n">new</span><span class="w"> </span><span class="n">release</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">release</span><span class="w"> </span><span class="n">notes</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">Review</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">rollout</span>
+</code></pre></div>
+
+<h3>When You Need a New AAB</h3>
+<table>
+<thead>
+<tr>
+<th>Change Type</th>
+<th>New AAB?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend bug fix</td>
+<td>No</td>
+</tr>
+<tr>
+<td>New feature (routes/templates)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>CSS/JS/UI changes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Translation updates</td>
+<td>No</td>
+</tr>
+<tr>
+<td>App icon or splash screen</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>TWA theme color</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Package name or signing key</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Target SDK bump</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>11. Play Store Status</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Developer Account</td>
+<td>Active (ID: 8075499607894623235)</td>
+</tr>
+<tr>
+<td>App ID</td>
+<td>4975403180105862969</td>
+</tr>
+<tr>
+<td>Internal Testing</td>
+<td>Active (2 testers)</td>
+</tr>
+<tr>
+<td>Production Release</td>
+<td>Pending (ready to publish)</td>
+</tr>
+<tr>
+<td>Store Listing</td>
+<td>Needs completion</td>
+</tr>
+<tr>
+<td>Content Rating</td>
+<td>Needs questionnaire</td>
+</tr>
+<tr>
+<td>Data Safety</td>
+<td>Needs declaration</td>
+</tr>
+<tr>
+<td>Privacy Policy</td>
+<td>https://mywealthpilot.in/privacy-policy</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>12. Version History</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Key Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0.0</td>
+<td>May 18, 2026</td>
+<td>Initial release — 33 features, 4 languages, TWA setup</td>
+</tr>
+<tr>
+<td>1.1.0</td>
+<td>May 29, 2026</td>
+<td>7 planning features, crisis alerts, mobile UI overhaul, DM Sans font</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Generated: May 29, 2026 | MyWealthPilot™ by Vinoth Kumar</em></p>
+<button class="print-btn" onclick="window.print()">📄 Save as PDF</button>
+</body>
+</html>

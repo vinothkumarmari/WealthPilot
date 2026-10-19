@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyWealthPilot - Mobile Ad Video</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+}
+.video-canvas {
+    width: 360px;
+    height: 640px;
+    position: relative;
+    overflow: hidden;
+    background: #0a0a1a;
+    border-radius: 12px;
+    box-shadow: 0 0 80px rgba(108,92,231,0.2);
+}
+.bg-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #1a1a2e 0%, #0f0f23 40%, #1a0a2e 100%);
+}
+.bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0;
+    animation: orbPulse 8s infinite;
+}
+.bg-orb-1 { width: 200px; height: 200px; top: -50px; right: -50px; background: #6C5CE7; animation-delay: 0s; }
+.bg-orb-2 { width: 150px; height: 150px; bottom: 100px; left: -50px; background: #00CEC9; animation-delay: 2s; }
+.bg-orb-3 { width: 180px; height: 180px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #6C5CE7; animation-delay: 4s; }
+@keyframes orbPulse { 0%, 100% { opacity: 0.1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(1.2); } }
+
+.scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events: none;
+}
+.scene.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+/* Scene 1 */
+.scene-1 .logo-big {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; font-weight: 900; color: white;
+    margin-bottom: 24px;
+    animation: logoEntry 0.8s ease forwards;
+    box-shadow: 0 20px 60px rgba(108,92,231,0.5);
+}
+.scene-1 .app-name { font-size: 30px; font-weight: 800; color: white; opacity: 0; animation: fadeUp 0.6s ease 0.4s forwards; }
+.scene-1 .app-name span { color: #A29BFE; }
+.scene-1 .tagline { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 8px; opacity: 0; animation: fadeUp 0.6s ease 0.7s forwards; }
+
+/* Scene 2 */
+.scene-2 .problem-icon { font-size: 60px; color: #FD79A8; margin-bottom: 20px; animation: shake 0.5s ease 0.3s; }
+.scene-2 h2 { font-size: 24px; font-weight: 800; color: white; text-align: center; line-height: 1.3; }
+.scene-2 h2 .red { color: #FD79A8; }
+.scene-2 .problems { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.scene-2 .problem-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(253,121,168,0.1); border: 1px solid rgba(253,121,168,0.2);
+    border-radius: 10px; padding: 12px 16px;
+    opacity: 0; animation: slideRight 0.4s ease forwards;
+}
+.scene-2 .problem-item:nth-child(1) { animation-delay: 0.5s; }
+.scene-2 .problem-item:nth-child(2) { animation-delay: 0.7s; }
+.scene-2 .problem-item:nth-child(3) { animation-delay: 0.9s; }
+.scene-2 .problem-item .material-icons-outlined { color: #FD79A8; font-size: 20px; }
+.scene-2 .problem-item span { color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500; }
+
+/* Scene 3 */
+.scene-3 .solution-badge { background: linear-gradient(135deg, #6C5CE7, #A29BFE); color: white; padding: 6px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; }
+.scene-3 h2 { font-size: 26px; font-weight: 800; color: white; text-align: center; line-height: 1.3; margin-bottom: 8px; }
+.scene-3 h2 .highlight { background: linear-gradient(135deg, #6C5CE7, #A29BFE); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.scene-3 .sub { color: rgba(255,255,255,0.5); font-size: 13px; text-align: center; margin-bottom: 24px; }
+.scene-3 .phone-preview {
+    width: 200px; height: 340px; background: #131320; border-radius: 24px;
+    border: 2px solid rgba(108,92,231,0.3); overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(108,92,231,0.2);
+    animation: phoneFloat 3s ease-in-out infinite;
+}
+.scene-3 .phone-inner { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.scene-3 .p-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.scene-3 .p-title { font-size: 10px; font-weight: 700; color: white; }
+.scene-3 .p-score { width: 36px; height: 36px; border: 2px solid #00CEC9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #00CEC9; margin: 0 auto 8px; }
+.scene-3 .p-row { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 8px; }
+.scene-3 .p-row-dot { width: 8px; height: 8px; border-radius: 50%; }
+.scene-3 .p-row-text { font-size: 9px; color: rgba(255,255,255,0.6); }
+.scene-3 .p-row-val { font-size: 9px; font-weight: 700; color: white; margin-left: auto; }
+
+/* Scene 4 */
+.scene-4 h2 { font-size: 22px; font-weight: 800; color: white; text-align: center; margin-bottom: 6px; }
+.scene-4 .count { font-size: 48px; font-weight: 900; background: linear-gradient(135deg, #6C5CE7, #00CEC9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+.scene-4 .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 16px; }
+.scene-4 .feat-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; text-align: center; opacity: 0; animation: popIn 0.3s ease forwards; }
+.scene-4 .feat-item:nth-child(1) { animation-delay: 0.2s; }
+.scene-4 .feat-item:nth-child(2) { animation-delay: 0.35s; }
+.scene-4 .feat-item:nth-child(3) { animation-delay: 0.5s; }
+.scene-4 .feat-item:nth-child(4) { animation-delay: 0.65s; }
+.scene-4 .feat-item:nth-child(5) { animation-delay: 0.8s; }
+.scene-4 .feat-item:nth-child(6) { animation-delay: 0.95s; }
+.scene-4 .feat-item:nth-child(7) { animation-delay: 1.1s; }
+.scene-4 .feat-item:nth-child(8) { animation-delay: 1.25s; }
+.scene-4 .feat-item .material-icons-outlined { font-size: 24px; margin-bottom: 4px; }
+.scene-4 .feat-item .feat-name { font-size: 10px; color: rgba(255,255,255,0.7); font-weight: 500; }
+
+/* Scene 5 */
+.scene-5 h2 { font-size: 22px; font-weight: 800; color: white; text-align: center; margin-bottom: 24px; }
+.scene-5 .lang-cards { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.scene-5 .lang-card { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 18px; opacity: 0; animation: slideRight 0.4s ease forwards; }
+.scene-5 .lang-card:nth-child(1) { animation-delay: 0.3s; }
+.scene-5 .lang-card:nth-child(2) { animation-delay: 0.5s; }
+.scene-5 .lang-card:nth-child(3) { animation-delay: 0.7s; }
+.scene-5 .lang-card:nth-child(4) { animation-delay: 0.9s; }
+.scene-5 .lang-flag { font-size: 28px; }
+.scene-5 .lang-name { font-size: 16px; font-weight: 700; color: white; }
+.scene-5 .lang-native { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+/* Scene 6 */
+.scene-6 .shield-icon { font-size: 72px; color: #00CEC9; margin-bottom: 16px; animation: shieldPulse 2s ease infinite; }
+.scene-6 h2 { font-size: 24px; font-weight: 800; color: white; text-align: center; margin-bottom: 24px; }
+.scene-6 .sec-items { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.scene-6 .sec-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; opacity: 0; animation: fadeUp 0.4s ease forwards; }
+.scene-6 .sec-item:nth-child(1) { animation-delay: 0.3s; }
+.scene-6 .sec-item:nth-child(2) { animation-delay: 0.5s; }
+.scene-6 .sec-item:nth-child(3) { animation-delay: 0.7s; }
+.scene-6 .sec-item:nth-child(4) { animation-delay: 0.9s; }
+.scene-6 .sec-item .material-icons-outlined { font-size: 24px; color: #00CEC9; }
+.scene-6 .sec-item span { font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 500; }
+
+/* Scene 7 */
+.scene-7 .final-logo { width: 80px; height: 80px; background: linear-gradient(135deg, #6C5CE7, #A29BFE); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: white; margin-bottom: 20px; box-shadow: 0 20px 60px rgba(108,92,231,0.5); animation: logoEntry 0.6s ease forwards; }
+.scene-7 h2 { font-size: 26px; font-weight: 800; color: white; text-align: center; line-height: 1.3; margin-bottom: 8px; }
+.scene-7 h2 .highlight { background: linear-gradient(135deg, #6C5CE7, #00CEC9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.scene-7 .final-sub { color: rgba(255,255,255,0.5); font-size: 13px; text-align: center; margin-bottom: 32px; }
+.scene-7 .cta-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #6C5CE7, #5A4BD1); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 30px rgba(108,92,231,0.5); animation: pulse 2s ease infinite; }
+.scene-7 .free-badge { margin-top: 16px; font-size: 12px; color: #00CEC9; font-weight: 600; }
+.scene-7 .domain { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,0.6); font-weight: 600; letter-spacing: 0.5px; }
+
+.progress-bar { position: absolute; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg, #6C5CE7, #00CEC9); transition: width 0.3s linear; z-index: 100; }
+
+.controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 200; }
+.controls button { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.controls button:hover { background: #6C5CE7; border-color: #6C5CE7; }
+.controls button.active { background: #6C5CE7; border-color: #6C5CE7; }
+.tip { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.4); font-size: 11px; text-align: center; z-index: 200; }
+
+@keyframes logoEntry { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes slideRight { 0% { opacity: 0; transform: translateX(-30px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes phoneFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shieldPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 10px 30px rgba(108,92,231,0.5); } 50% { box-shadow: 0 10px 40px rgba(108,92,231,0.8); } }
+</style>
+</head>
+<body>
+
+<p class="tip">Click "Record MP4" to download video with magical audio | Space = pause | Arrows = prev/next</p>
+
+<div class="video-canvas" id="videoCanvas">
+    <div class="bg-gradient"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <div class="scene scene-1 active" data-duration="3000">
+        <div class="logo-big">M</div>
+        <div class="app-name">My<span>WealthPilot</span></div>
+        <p class="tagline">Your Money. Your Control.</p>
+    </div>
+
+    <div class="scene scene-2" data-duration="4000">
+        <span class="material-icons-outlined problem-icon">warning</span>
+        <h2>Managing money is<br><span class="red">overwhelming</span></h2>
+        <div class="problems">
+            <div class="problem-item"><span class="material-icons-outlined">apps</span><span>Too many apps for different things</span></div>
+            <div class="problem-item"><span class="material-icons-outlined">translate</span><span>No Indian language support</span></div>
+            <div class="problem-item"><span class="material-icons-outlined">money_off</span><span>Expensive premium plans</span></div>
+        </div>
+    </div>
+
+    <div class="scene scene-3" data-duration="4500">
+        <div class="solution-badge">THE SOLUTION</div>
+        <h2>One App for<br><span class="highlight">Everything</span></h2>
+        <p class="sub">Built for Indian middle-class families</p>
+        <div class="phone-preview">
+            <div class="phone-inner">
+                <div class="p-header"><span class="p-title">MyWealthPilot</span></div>
+                <div class="p-score">750</div>
+                <div class="p-row"><div class="p-row-dot" style="background:#00CEC9"></div><span class="p-row-text">Income</span><span class="p-row-val">₹85,000</span></div>
+                <div class="p-row"><div class="p-row-dot" style="background:#FD79A8"></div><span class="p-row-text">Expenses</span><span class="p-row-val">₹42,500</span></div>
+                <div class="p-row"><div class="p-row-dot" style="background:#6C5CE7"></div><span class="p-row-text">Investments</span><span class="p-row-val">₹25,000</span></div>
+                <div class="p-row"><div class="p-row-dot" style="background:#FDCB6E"></div><span class="p-row-text">Gold Price</span><span class="p-row-val">₹9,420/g</span></div>
+                <div class="p-row"><div class="p-row-dot" style="background:#00B894"></div><span class="p-row-text">Goals</span><span class="p-row-val">67%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scene scene-4" data-duration="4500">
+        <div class="count">40+</div>
+        <h2>Powerful Features</h2>
+        <div class="feat-grid">
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#00CEC9">trending_up</span><div class="feat-name">Investments</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#FDCB6E">diamond</span><div class="feat-name">Gold Prices</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#FD79A8">account_balance_wallet</span><div class="feat-name">Budget</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#A29BFE">psychology</span><div class="feat-name">AI Advice</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#00B894">calculate</span><div class="feat-name">Calculators</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#E17055">receipt</span><div class="feat-name">Tax Planning</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#74B9FF">family_restroom</span><div class="feat-name">Family Plan</div></div>
+            <div class="feat-item"><span class="material-icons-outlined" style="color:#55EFC4">flag</span><div class="feat-name">Goals</div></div>
+        </div>
+    </div>
+
+    <div class="scene scene-5" data-duration="3500">
+        <h2>In Your Language 🇮🇳</h2>
+        <div class="lang-cards">
+            <div class="lang-card"><span class="lang-flag">🇬🇧</span><div><div class="lang-name">English</div><div class="lang-native">Default</div></div></div>
+            <div class="lang-card"><span class="lang-flag">🇮🇳</span><div><div class="lang-name">தமிழ்</div><div class="lang-native">Tamil</div></div></div>
+            <div class="lang-card"><span class="lang-flag">🇮🇳</span><div><div class="lang-name">हिन्दी</div><div class="lang-native">Hindi</div></div></div>
+            <div class="lang-card"><span class="lang-flag">🇮🇳</span><div><div class="lang-name">తెలుగు</div><div class="lang-native">Telugu</div></div></div>
+        </div>
+    </div>
+
+    <div class="scene scene-6" data-duration="3500">
+        <span class="material-icons-outlined shield-icon">verified_user</span>
+        <h2>Bank-Grade Security</h2>
+        <div class="sec-items">
+            <div class="sec-item"><span class="material-icons-outlined">fingerprint</span><span>Fingerprint & TOTP 2FA</span></div>
+            <div class="sec-item"><span class="material-icons-outlined">lock</span><span>Encrypted sessions</span></div>
+            <div class="sec-item"><span class="material-icons-outlined">visibility_off</span><span>No third-party tracking</span></div>
+            <div class="sec-item"><span class="material-icons-outlined">shield</span><span>Your data stays yours</span></div>
+        </div>
+    </div>
+
+    <div class="scene scene-7" data-duration="5000">
+        <div class="final-logo">M</div>
+        <h2>Start Your<br><span class="highlight">Wealth Journey</span><br>Today</h2>
+        <p class="final-sub">Join thousands of smart Indian families</p>
+        <button class="cta-btn"><span class="material-icons-outlined">download</span>Download Free</button>
+        <div class="free-badge">✓ Free Forever • No Ads • No Hidden Charges</div>
+        <div class="domain">mywealthpilot.in</div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="controls">
+    <button id="playBtn" class="active" onclick="togglePlay()">⏸ Pause</button>
+    <button onclick="prevScene()">◀ Prev</button>
+    <button onclick="nextScene()">▶ Next</button>
+    <button onclick="restart()">↺ Restart</button>
+    <button id="recordBtn" onclick="recordVideo()" style="background:#e74c3c;border-color:#e74c3c;">🔴 Record MP4</button>
+</div>
+<div id="recordStatus" style="position:fixed;top:50px;left:50%;transform:translateX(-50%);color:#e74c3c;font-size:13px;font-weight:600;z-index:300;display:none;background:rgba(0,0,0,0.8);padding:8px 16px;border-radius:8px;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const scenes = document.querySelectorAll('.scene');
+const progressBar = document.getElementById('progressBar');
+const playBtn = document.getElementById('playBtn');
+let currentScene = 0, isPlaying = true, timer = null, progressTimer = null, elapsed = 0;
+
+function showScene(i) {
+    scenes.forEach(s => s.classList.remove('active'));
+    scenes[i].classList.add('active');
+    currentScene = i; elapsed = 0; updateProgress();
+    if (isPlaying) scheduleNext();
+}
+function scheduleNext() {
+    clearTimeout(timer); clearInterval(progressTimer);
+    const dur = parseInt(scenes[currentScene].dataset.duration) || 3000;
+    elapsed = 0;
+    progressTimer = setInterval(() => { elapsed += 50; updateProgress(); }, 50);
+    timer = setTimeout(() => {
+        clearInterval(progressTimer);
+        if (currentScene < scenes.length - 1) showScene(currentScene + 1);
+        else { isPlaying = false; playBtn.textContent = '▶ Play'; playBtn.classList.remove('active'); }
+    }, dur);
+}
+function updateProgress() {
+    const dur = parseInt(scenes[currentScene].dataset.duration) || 3000;
+    const sw = 100 / scenes.length;
+    progressBar.style.width = ((currentScene / scenes.length) * 100 + (elapsed / dur) * sw) + '%';
+}
+function togglePlay() {
+    if (isPlaying) { isPlaying = false; clearTimeout(timer); clearInterval(progressTimer); playBtn.textContent = '▶ Play'; playBtn.classList.remove('active'); }
+    else { isPlaying = true; playBtn.textContent = '⏸ Pause'; playBtn.classList.add('active'); currentScene >= scenes.length - 1 ? showScene(0) : scheduleNext(); }
+}
+function nextScene() { clearTimeout(timer); clearInterval(progressTimer); if (currentScene < scenes.length - 1) showScene(currentScene + 1); }
+function prevScene() { clearTimeout(timer); clearInterval(progressTimer); if (currentScene > 0) showScene(currentScene - 1); }
+function restart() { isPlaying = true; playBtn.textContent = '⏸ Pause'; playBtn.classList.add('active'); showScene(0); }
+document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); togglePlay(); } if (e.code === 'ArrowRight') nextScene(); if (e.code === 'ArrowLeft') prevScene(); if (e.code === 'KeyR') restart(); });
+document.getElementById('videoCanvas').addEventListener('click', nextScene);
+scheduleNext();
+
+// ============ RECORD WITH MAGICAL AUDIO ============
+let isRecording = false;
+async function recordVideo() {
+    if (isRecording) return;
+    const recordBtn = document.getElementById('recordBtn');
+    const statusEl = document.getElementById('recordStatus');
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = audioCtx.createMediaStreamDestination();
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    masterGain.connect(dest);
+    // Also play audio live
+    const liveGain = audioCtx.createGain();
+    liveGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    liveGain.connect(audioCtx.destination);
+
+    let totalDuration = 0;
+    scenes.forEach(s => totalDuration += parseInt(s.dataset.duration) || 3000);
+    totalDuration /= 1000;
+
+    // Magical music
+    const chords = [[261.63,311.13,392],[220,261.63,329.63],[311.13,392,466.16],[246.94,311.13,369.99],[261.63,329.63,392],[293.66,369.99,440],[261.63,311.13,392],[329.63,415.3,493.88]];
+    const beatDur = totalDuration / chords.length;
+    chords.forEach((chord, i) => {
+        const t = audioCtx.currentTime + i * beatDur;
+        chord.forEach(f => {
+            [dest, liveGain].forEach(target => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+                g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t+0.3);
+                g.gain.linearRampToValueAtTime(0.08, t+beatDur*0.8); g.gain.linearRampToValueAtTime(0, t+beatDur);
+                o.connect(g); g.connect(target === dest ? masterGain : liveGain);
+                o.start(t); o.stop(t+beatDur+0.1);
+            });
+        });
+        // Sparkle
+        const sf = [1318.5,1567.98,2093,1760][i%4];
+        [dest, liveGain].forEach(target => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(sf, t+0.2);
+            g.gain.setValueAtTime(0, t+0.2); g.gain.linearRampToValueAtTime(0.06, t+0.25);
+            g.gain.exponentialRampToValueAtTime(0.001, t+1);
+            o.connect(g); g.connect(target === dest ? masterGain : liveGain);
+            o.start(t+0.2); o.stop(t+1.1);
+        });
+        // Bass
+        [dest, liveGain].forEach(target => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(chord[0]/2, t);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.15, t+0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, t+beatDur*0.6);
+            o.connect(g); g.connect(target === dest ? masterGain : liveGain);
+            o.start(t); o.stop(t+beatDur);
+        });
+        // Tick
+        if (i > 0) {
+            [dest, liveGain].forEach(target => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'triangle'; o.frequency.setValueAtTime(800, t); o.frequency.exponentialRampToValueAtTime(200, t+0.05);
+                g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.08);
+                o.connect(g); g.connect(target === dest ? masterGain : liveGain);
+                o.start(t); o.stop(t+0.1);
+            });
+        }
+    });
+    // Whoosh
+    [dest, liveGain].forEach(target => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), fl = audioCtx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(80, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime+1.5);
+        fl.type = 'lowpass'; fl.frequency.setValueAtTime(200, audioCtx.currentTime); fl.frequency.exponentialRampToValueAtTime(2000, audioCtx.currentTime+1.5);
+        g.gain.setValueAtTime(0.1, audioCtx.currentTime); g.gain.linearRampToValueAtTime(0, audioCtx.currentTime+1.5);
+        o.connect(fl); fl.connect(g); g.connect(target === dest ? masterGain : liveGain);
+        o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime+1.6);
+    });
+
+    const videoStream = canvas.captureStream(30);
+    const combined = new MediaStream([...videoStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const chunks = [];
+    const recorder = new MediaRecorder(combined, { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 5000000 });
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'MyWealthPilot_Mobile_Ad.webm'; a.click();
+        recordBtn.textContent = '🔴 Record MP4'; recordBtn.style.background = '#e74c3c';
+        statusEl.style.display = 'none'; isRecording = false; audioCtx.close();
+    };
+
+    isRecording = true;
+    recordBtn.textContent = '⏺ Recording...'; recordBtn.style.background = '#c0392b';
+    statusEl.textContent = '🔴 Recording... Please wait ~30s'; statusEl.style.display = 'block';
+    recorder.start();
+    showScene(0); isPlaying = true; playBtn.textContent = '⏸ Pause'; playBtn.classList.add('active');
+
+    const videoEl = document.getElementById('videoCanvas');
+    const fps = 30, frameDur = 1000/fps;
+    let frameCount = 0; const totalFrames = Math.ceil(totalDuration * fps);
+    const captureFrame = async () => {
+        if (frameCount >= totalFrames || !isRecording) { recorder.stop(); return; }
+        try {
+            const r = await html2canvas(videoEl, { backgroundColor: '#0a0a1a', scale: 3, useCORS: true, logging: false });
+            ctx.drawImage(r, 0, 0, 1080, 1920);
+        } catch(e) { ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0, 0, 1080, 1920); }
+        frameCount++;
+        statusEl.textContent = '🔴 Recording... ' + Math.round(frameCount/totalFrames*100) + '%';
+        setTimeout(captureFrame, frameDur);
+    };
+    captureFrame();
+}
+</script>
+</body>
+</html>
