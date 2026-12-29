@@ -455,6 +455,7 @@ MODULE_PLAN_REQUIREMENTS = {
     'main.emergency_fund': 'starter',
     'main.crisis_alerts': 'starter',
     'main.inflation_rate': 'starter',
+    'main.safety_net': 'starter',
     'main.education_fund': 'pro_monthly',
     'main.expense_forecast': 'pro_monthly',
     'main.budget_splitter': 'pro_monthly',
@@ -7230,6 +7231,100 @@ def inflation_rate():
         result=result,
         category_rates=CATEGORY_INFLATION,
         national_rate=NATIONAL_CPI_REFERENCE)
+
+
+# ======================== SURAKSHA — FAMILY SAFETY NET ========================
+
+def _form_float(source, key, default=0.0):
+    try:
+        return float(str(source.get(key, '')).replace(',', '').strip())
+    except (TypeError, ValueError):
+        return default
+
+
+@main.route('/safety-net', methods=['GET', 'POST'])
+@login_required
+def safety_net():
+    from .models import SafetyNetProfile
+    from .safety_net import (compute_safety_net, per100_loan_cost, instalment_loan_cost,
+                             eligible_schemes, SCHEMES)
+    uid = current_user.id
+    profile = SafetyNetProfile.query.filter_by(user_id=uid).first()
+
+    if request.method == 'POST':
+        if not profile:
+            profile = SafetyNetProfile(user_id=uid)
+            db.session.add(profile)
+        for key in SCHEMES:
+            setattr(profile, f'has_{key}', request.form.get(key) == 'on')
+        db.session.commit()
+        flash('Your government scheme details are saved.', 'success')
+        return redirect(url_for('main.safety_net'))
+
+    today = date.today()
+    three_months_ago = today - timedelta(days=90)
+
+    total_3m = db.session.query(db.func.sum(Expense.amount)).filter(
+        Expense.user_id == uid,
+        Expense.date >= three_months_ago,
+        Expense.category.notin_(['Loan', 'Debt Payments', 'Savings', 'Investments'])
+    ).scalar() or 0
+    monthly_expenses = float(total_3m) / 3
+
+    monthly_income = float(current_user.monthly_salary or 0)
+    if not monthly_income:
+        income_3m = db.session.query(db.func.sum(Income.amount)).filter(
+            Income.user_id == uid,
+            Income.date >= three_months_ago
+        ).scalar() or 0
+        monthly_income = float(income_3m) / 3
+
+    liquid_savings = float(db.session.query(db.func.sum(BankAccount.balance)).filter(
+        BankAccount.user_id == uid,
+        BankAccount.account_type.in_(['Savings', 'Current', 'Salary'])
+    ).scalar() or 0)
+
+    policies = db.session.query(InsurancePolicy.policy_type, InsurancePolicy.sum_assured).filter(
+        InsurancePolicy.user_id == uid,
+        InsurancePolicy.status == 'active'
+    ).all()
+    loans = db.session.query(Loan.loan_name, Loan.interest_rate, Loan.emi_amount).filter(
+        Loan.user_id == uid,
+        Loan.is_active == True
+    ).all()
+    has_retirement = db.session.query(ProvidentFund.id).filter_by(user_id=uid).first() is not None
+
+    enrolled = [k for k in SCHEMES if profile and getattr(profile, f'has_{k}')]
+    result = compute_safety_net(monthly_income, monthly_expenses, liquid_savings, policies, loans,
+                                has_retirement_savings=has_retirement, enrolled=enrolled,
+                                age=current_user.age)
+
+    # True cost of a loan quote (GET so the result can be bookmarked or shared)
+    mode = request.args.get('mode')
+    loan_check = None
+    if mode == 'per100':
+        rate = _form_float(request.args, 'rate')
+        if 0 < rate <= 100:
+            loan_check = per100_loan_cost(rate, _form_float(request.args, 'amount'),
+                                          int(_form_float(request.args, 'months', 12)) or 12)
+    elif mode == 'instalment':
+        loan_check = instalment_loan_cost(
+            _form_float(request.args, 'received'), _form_float(request.args, 'instalment'),
+            request.args.get('frequency', 'monthly'), int(_form_float(request.args, 'count')))
+    if mode and loan_check is None:
+        flash('Please enter valid loan details.', 'warning')
+
+    return render_template('safety_net.html',
+        result=result,
+        schemes=SCHEMES,
+        eligible=eligible_schemes(current_user.age),
+        enrolled=enrolled,
+        monthly_income=monthly_income,
+        monthly_expenses=monthly_expenses,
+        liquid_savings=liquid_savings,
+        mode=mode,
+        loan_check=loan_check,
+        args=request.args)
 
 
 # ======================== CRISIS ALERTS ========================

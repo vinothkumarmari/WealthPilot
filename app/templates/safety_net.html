@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% block title %}Family Safety Net - MyWealthPilot{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h4><span class="material-icons-outlined">shield</span> {{ t('Family Safety Net') }}</h4>
+    <p class="text-muted">{{ t('One illness, accident or job loss should not push your family into debt. Check how protected you are and what to fix first.') }}</p>
+</div>
+
+{% set level_color = {'strong': 'success', 'fair': 'warning', 'weak': 'danger'}[result.level] %}
+{% set pillar_info = {
+    'emergency': ('savings', 'Emergency fund', 'Months of expenses saved'),
+    'health': ('local_hospital', 'Health cover', 'Hospital bills covered'),
+    'life': ('family_restroom', 'Life cover', 'Family protected if you are gone'),
+    'accident_pension': ('elderly', 'Accident cover & pension', 'Accident cover and old-age income'),
+    'debt': ('money_off', 'Debt health', 'No costly loans, EMIs under control'),
+} %}
+
+<!-- Score + pillars -->
+<div class="row mb-4">
+    <div class="col-lg-4 mb-3">
+        <div class="card text-center h-100" style="border-top:4px solid var(--bs-{{ level_color }})">
+            <div class="card-body py-4">
+                <div class="text-muted small">{{ t('Your safety net score') }}</div>
+                <div style="font-size:3.5rem;font-weight:700" class="text-{{ level_color }}">{{ result.score }}<small class="text-muted" style="font-size:1.2rem">/100</small></div>
+                <span class="badge bg-{{ level_color }}">
+                    {% if result.level == 'strong' %}{{ t('Strong') }}{% elif result.level == 'fair' %}{{ t('Needs work') }}{% else %}{{ t('At risk') }}{% endif %}
+                </span>
+                {% if result.needs_expenses or result.needs_income %}
+                <div class="alert alert-info small mt-3 mb-0 text-start">
+                    {{ t('Add your income and expenses for an accurate score.') }}
+                    <div class="mt-2">
+                        {% if result.needs_income %}<a href="{{ url_for('main.income') }}" class="btn btn-sm btn-outline-primary me-1">{{ t('Add Income') }}</a>{% endif %}
+                        {% if result.needs_expenses %}<a href="{{ url_for('main.expenses') }}" class="btn btn-sm btn-outline-primary">{{ t('Add Expenses') }}</a>{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8 mb-3">
+        <div class="card h-100">
+            <div class="card-header"><h6><span class="material-icons-outlined">checklist</span> {{ t('Five pillars of protection') }}</h6></div>
+            <div class="card-body">
+                {% for p in result.pillars %}
+                {% set info = pillar_info[p.key] %}
+                {% set pct = (p.score / 20 * 100)|round|int %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span><span class="material-icons-outlined align-middle me-1" style="font-size:20px">{{ info[0] }}</span><strong>{{ t(info[1]) }}</strong>
+                            <small class="text-muted d-none d-sm-inline">· {{ t(info[2]) }}</small></span>
+                        <small class="fw-semibold">{{ p.score|round|int }}/20</small>
+                    </div>
+                    <div class="progress mt-1" style="height:8px">
+                        <div class="progress-bar bg-{% if pct >= 75 %}success{% elif pct >= 40 %}warning{% else %}danger{% endif %}" style="width:{{ pct }}%"></div>
+                    </div>
+                    <small class="text-muted">
+                        {% if p.key == 'emergency' %}{{ t('Months saved') }}: {{ result.months_covered }} / 6
+                        {% elif p.key == 'health' %}{{ t('Cover') }}: ₹{{ result.health_cover|inr }} / ₹5,00,000
+                        {% elif p.key == 'life' %}{{ t('Cover') }}: ₹{{ result.life_cover|inr }} / ₹{{ result.life_target|inr }}
+                        {% elif p.key == 'accident_pension' %}{{ t('Accident cover') }}: {% if result.has_accident %}✓{% else %}✗{% endif %} · {{ t('Pension') }}: {% if result.has_pension %}✓{% else %}✗{% endif %}
+                        {% else %}{{ t('EMI share of income') }}: {{ result.emi_ratio }}%{% if result.trap_loans %} · <span class="text-danger">{{ t('Debt-trap loans') }}: {{ result.trap_loans|length }}</span>{% endif %}
+                        {% endif %}
+                    </small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action plan -->
+{% set action_info = {
+    'high_cost_debt': ('warning', 'Get out of costly loans first', 'These loans charge more than 18% a year. Repay them first, or replace them with a cheaper bank, gold or SHG loan.', 'main.debt_planner', 'Plan Debt Payoff'),
+    'pmsby': ('health_and_safety', 'Join PMSBY for ₹20 a year', '₹2 lakh cover for accidental death or disability. Ask your bank or use net banking. It renews from your account every year.', 'https://www.jansuraksha.gov.in/Forms-PMSBY.aspx', 'Apply via Bank'),
+    'pmjjby': ('favorite', 'Join PMJJBY for ₹436 a year', '₹2 lakh life cover for death from any cause, for ages 18 to 50. Ask your bank or use net banking.', 'https://www.jansuraksha.gov.in/Forms-PMJJBY.aspx', 'Apply via Bank'),
+    'health_cover': ('local_hospital', 'Get health cover for your family', 'Hospital bills are the biggest reason families fall into debt. Check if you qualify for free PM-JAY cover, or buy a family floater policy.', 'https://pmjay.gov.in/', 'Check PM-JAY'),
+    'emergency_starter': ('savings', 'Save one month of expenses first', 'Start with a small buffer so a surprise bill does not mean a loan. Target:', 'main.emergency_fund', 'Emergency Fund'),
+    'emergency_grow': ('savings', 'Grow your emergency fund to 6 months', 'You have a start. Keep adding every month. Still needed:', 'main.emergency_fund', 'Emergency Fund'),
+    'term_cover': ('family_restroom', 'Buy term life insurance', 'Pure term cover is the cheapest way to protect your family. Aim for 10 times your yearly income:', 'main.policies', 'Review Policies'),
+    'apy': ('elderly', 'Start Atal Pension Yojana', 'A small monthly amount gives a guaranteed pension of ₹1,000–₹5,000 after 60. Open to ages 18 to 40 who do not pay income tax.', 'https://www.jansuraksha.gov.in/Forms-APY.aspx', 'Apply via Bank'),
+    'pension': ('elderly', 'Start saving for old age', 'Open a PPF or NPS account so you have your own income after you stop working.', 'https://www.npscra.nsdl.co.in/', 'Learn about NPS'),
+    'emi_ratio': ('credit_score', 'Your EMIs are too high', 'Avoid taking any new loan until your EMIs are below 40% of income. Current share:', 'main.loans', 'View Loans'),
+} %}
+<div class="card mb-4">
+    <div class="card-header"><h6><span class="material-icons-outlined">flag</span> {{ t('Your action plan, in order') }}</h6></div>
+    <div class="card-body">
+        {% if not result.actions %}
+        <div class="alert alert-success mb-0">{{ t('Your family is well protected. Review this page once a year or when your income changes.') }}</div>
+        {% else %}
+        <ol class="list-unstyled mb-0">
+            {% for a in result.actions %}
+            {% set info = action_info[a.key] %}
+            <li class="d-flex mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                <div class="me-3 text-center" style="min-width:36px">
+                    <span class="badge rounded-pill {% if loop.first %}bg-danger{% else %}bg-secondary{% endif %}">{{ loop.index }}</span>
+                    <div><span class="material-icons-outlined text-muted mt-1">{{ info[0] }}</span></div>
+                </div>
+                <div class="flex-grow-1">
+                    <strong>{{ t(info[1]) }}</strong>
+                    <p class="small text-muted mb-2">{{ t(info[2]) }}
+                        {% if a.amount %} <strong>₹{{ a.amount|inr }}</strong>{% endif %}
+                        {% if a.pct %} <strong>{{ a.pct }}%</strong>{% endif %}
+                        {% if a.loans %}<br><span class="text-danger">{{ a.loans|join(', ') }}</span>{% endif %}
+                    </p>
+                    {% if info[3].startswith('http') %}
+                    <a href="{{ info[3] }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary"><span class="material-icons-outlined me-1" style="font-size:16px">open_in_new</span>{{ t(info[4]) }}</a>
+                    {% else %}
+                    <a href="{{ url_for(info[3]) }}" class="btn btn-sm btn-outline-primary">{{ t(info[4]) }}</a>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Loan true cost checker -->
+    <div class="col-lg-7 mb-3" id="loan-check">
+        <div class="card h-100">
+            <div class="card-header"><h6><span class="material-icons-outlined">calculate</span> {{ t('Check the real interest on any loan') }}</h6></div>
+            <div class="card-body">
+                <p class="small text-muted">{{ t('Moneylenders, daily finance and loan apps often quote interest in a way that hides the real cost. Enter their terms to see the true yearly rate.') }}</p>
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item"><button class="nav-link {% if mode != 'instalment' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-per100" type="button">{{ t('Interest per ₹100') }}</button></li>
+                    <li class="nav-item"><button class="nav-link {% if mode == 'instalment' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-instalment" type="button">{{ t('Daily / weekly instalments') }}</button></li>
+                </ul>
+                <div class="tab-content">
+                    <form class="tab-pane fade {% if mode != 'instalment' %}show active{% endif %}" id="tab-per100" method="get" action="{{ url_for('main.safety_net') }}#loan-check">
+                        <input type="hidden" name="mode" value="per100">
+                        <div class="row g-2">
+                            <div class="col-sm-4">
+                                <label class="form-label small">{{ t('Interest per ₹100 per month (₹)') }}</label>
+                                <input type="number" name="rate" step="0.01" min="0.01" max="100" class="form-control" placeholder="3" value="{{ args.get('rate', '') if mode == 'per100' else '' }}" required>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label small">{{ t('Loan amount (₹)') }}</label>
+                                <input type="number" name="amount" min="0" class="form-control" placeholder="50000" value="{{ args.get('amount', '') if mode == 'per100' else '' }}">
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label small">{{ t('For how many months') }}</label>
+                                <input type="number" name="months" min="1" max="360" class="form-control" placeholder="12" value="{{ args.get('months', '') if mode == 'per100' else '' }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm mt-3">{{ t('Check real interest') }}</button>
+                    </form>
+                    <form class="tab-pane fade {% if mode == 'instalment' %}show active{% endif %}" id="tab-instalment" method="get" action="{{ url_for('main.safety_net') }}#loan-check">
+                        <input type="hidden" name="mode" value="instalment">
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label class="form-label small">{{ t('Money you actually get in hand (₹)') }}</label>
+                                <input type="number" name="received" min="1" class="form-control" placeholder="9000" value="{{ args.get('received', '') if mode == 'instalment' else '' }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small">{{ t('Each repayment (₹)') }}</label>
+                                <input type="number" name="instalment" min="1" step="0.01" class="form-control" placeholder="100" value="{{ args.get('instalment', '') if mode == 'instalment' else '' }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small">{{ t('Repayment every') }}</label>
+                                {% set freq = args.get('frequency', 'daily') if mode == 'instalment' else 'daily' %}
+                                <select name="frequency" class="form-select">
+                                    <option value="daily" {% if freq == 'daily' %}selected{% endif %}>{{ t('Day') }}</option>
+                                    <option value="weekly" {% if freq == 'weekly' %}selected{% endif %}>{{ t('Week') }}</option>
+                                    <option value="monthly" {% if freq == 'monthly' %}selected{% endif %}>{{ t('Month') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small">{{ t('Number of repayments') }}</label>
+                                <input type="number" name="count" min="1" max="3650" class="form-control" placeholder="100" value="{{ args.get('count', '') if mode == 'instalment' else '' }}" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm mt-3">{{ t('Check real interest') }}</button>
+                    </form>
+                </div>
+
+                {% if loan_check %}
+                {% set v_color = {'fair': 'success', 'expensive': 'warning', 'trap': 'danger'}[loan_check.verdict] %}
+                <div class="alert alert-{{ v_color }} mt-3 mb-0">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <div class="small">{{ t('Real yearly interest') }}</div>
+                            <div style="font-size:2rem;font-weight:700">{{ '{:,.1f}'.format(loan_check.annual_rate) }}%</div>
+                        </div>
+                        <span class="badge bg-{{ v_color }} fs-6">
+                            {% if loan_check.verdict == 'fair' %}{{ t('Fair rate') }}{% elif loan_check.verdict == 'expensive' %}{{ t('Expensive') }}{% else %}{{ t('Debt trap') }}{% endif %}
+                        </span>
+                    </div>
+                    {% if loan_check.interest_total %}<div class="small mt-1">{{ t('Interest you will pay') }}: <strong>₹{{ loan_check.interest_total|inr }}</strong></div>{% endif %}
+                    {% if loan_check.total_paid %}<div class="small mt-1">{{ t('Total you repay') }}: <strong>₹{{ loan_check.total_paid|inr }}</strong> · {{ t('Extra over what you got') }}: <strong>₹{{ loan_check.extra_paid|inr }}</strong></div>{% endif %}
+                    {% if loan_check.verdict != 'fair' %}
+                    <div class="small mt-2">{{ t('A bank personal loan usually costs 11–16% a year and a bank gold loan even less. Compare before you borrow.') }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cheaper options -->
+    <div class="col-lg-5 mb-3">
+        <div class="card h-100">
+            <div class="card-header"><h6><span class="material-icons-outlined">account_balance</span> {{ t('Cheaper ways to borrow') }}</h6></div>
+            <div class="card-body small">
+                <ul class="mb-0 ps-3">
+                    <li class="mb-2"><strong>{{ t('Bank gold loan') }}</strong> — {{ t('much cheaper than a pawn broker or moneylender, and your gold stays safe in the bank.') }}</li>
+                    <li class="mb-2"><strong>{{ t('Self-help group (SHG) loan') }}</strong> — {{ t('women\'s groups can borrow from banks at low rates through bank linkage.') }}</li>
+                    <li class="mb-2"><strong>{{ t('Kisan Credit Card') }}</strong> — {{ t('for farmers: 7% a year, and only 4% if you repay on time.') }}</li>
+                    <li class="mb-2"><strong>{{ t('PM SVANidhi') }}</strong> — {{ t('small working-capital loans for street vendors, with an interest subsidy.') }}</li>
+                    <li><strong>{{ t('Mudra Shishu loan') }}</strong> — {{ t('up to ₹50,000 for small businesses, without collateral.') }}</li>
+                </ul>
+                <p class="text-muted mt-3 mb-0">{{ t('Charging excessive interest is a punishable offence under state money-lending laws. If a lender threatens you, you can complain to the police.') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Government schemes checklist -->
+<div class="card mb-4">
+    <div class="card-header"><h6><span class="material-icons-outlined">verified_user</span> {{ t('Government safety schemes') }}</h6></div>
+    <div class="card-body">
+        <p class="small text-muted">{{ t('Tick the schemes you have already joined. Your score and action plan update when you save.') }}</p>
+        <form method="post" action="{{ url_for('main.safety_net') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row">
+                {% for key, s in schemes.items() %}
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100 {% if key in enrolled %}border-success{% endif %}">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="{{ key }}" id="scheme-{{ key }}" {% if key in enrolled %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="scheme-{{ key }}">{{ s.name }}</label>
+                            </div>
+                            <div class="small mt-1">{{ t(s.benefit) }}</div>
+                            <div class="small text-muted">{{ t('Cost') }}: {{ t(s.premium) }}</div>
+                            {% if key not in eligible %}<span class="badge bg-secondary mt-2">{{ t('Not open for your age') }}</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">{{ t('Save') }}</button>
+            <a href="{{ url_for('main.govt_schemes') }}" class="btn btn-link">{{ t('See all government schemes') }}</a>
+        </form>
+        <p class="small text-muted mt-3 mb-0">{{ t('Premiums and age limits can change. Confirm the current terms with your bank before joining. This page is for information only and is not financial advice.') }}</p>
+    </div>
+</div>
+{% endblock %}

@@ -237,6 +237,10 @@
             </a>
 
             <div class="sidebar-divider"><small>{{ t('PLANNING') }}</small></div>
+            <a href="{{ url_for('main.safety_net') }}" class="nav-link {% if request.endpoint == 'main.safety_net' %}active{% endif %}" title="{{ t('Family Safety Net') }}">
+                <span class="material-icons-outlined">shield</span>
+                <span>{{ t('Family Safety Net') }}</span>
+            </a>
             <a href="{{ url_for('main.inflation_rate') }}" class="nav-link {% if request.endpoint == 'main.inflation_rate' %}active{% endif %}" title="{{ t('My Inflation Rate') }}">
                 <span class="material-icons-outlined">trending_up</span>
                 <span>{{ t('My Inflation Rate') }}</span>

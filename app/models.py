@@ -84,6 +84,7 @@ class User(UserMixin, db.Model):
     farmer_profile = db.relationship('FarmerProfile', backref='user', uselist=False, lazy=True, cascade='all, delete-orphan')
     farmer_logs = db.relationship('FarmerLog', backref='user', lazy=True, cascade='all, delete-orphan')
     farmer_season_plans = db.relationship('FarmerSeasonPlan', backref='user', lazy=True, cascade='all, delete-orphan')
+    safety_net_profile = db.relationship('SafetyNetProfile', backref='user', uselist=False, lazy=True, cascade='all, delete-orphan')
 
 
 class Income(db.Model):
@@ -697,3 +698,15 @@ class RetailInvoiceItem(db.Model):
     subtotal = db.Column(db.Float, nullable=False)
 
 
+
+
+class SafetyNetProfile(db.Model):
+    """Suraksha — Family Safety Net: government safety schemes the user has joined."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, unique=True)
+    has_pmsby = db.Column(db.Boolean, default=False)   # PM Suraksha Bima Yojana
+    has_pmjjby = db.Column(db.Boolean, default=False)  # PM Jeevan Jyoti Bima Yojana
+    has_apy = db.Column(db.Boolean, default=False)     # Atal Pension Yojana
+    has_pmjay = db.Column(db.Boolean, default=False)   # Ayushman Bharat PM-JAY
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
+                           onupdate=lambda: datetime.now(timezone.utc))
