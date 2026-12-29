@@ -65,15 +65,25 @@ def robots_txt():
 
 @main.route('/.well-known/assetlinks.json')
 def assetlinks():
-    """Digital Asset Links for Android TWA verification."""
+    """Digital Asset Links for Android TWA verification.
+
+    Lists the upload key plus any extra SHA-256 fingerprints from the
+    ANDROID_SHA256_FINGERPRINTS env var (comma separated). With Play App
+    Signing, Play re-signs the app with its own key, and that key's
+    fingerprint (Play Console > App integrity) must be listed here or the
+    installed app shows a browser address bar.
+    """
+    fingerprints = ["79:88:D1:F1:EB:97:C8:39:36:DA:AA:C4:4F:E1:67:D2:EF:A6:8A:33:D8:C2:DD:51:73:A5:03:43:5C:60:AF:07"]
+    for fp in os.environ.get('ANDROID_SHA256_FINGERPRINTS', '').split(','):
+        fp = fp.strip().upper()
+        if re.fullmatch(r'([0-9A-F]{2}:){31}[0-9A-F]{2}', fp) and fp not in fingerprints:
+            fingerprints.append(fp)
     data = [{
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
             "namespace": "android_app",
             "package_name": "in.mywealthpilot.twa",
-            "sha256_cert_fingerprints": [
-                "79:88:D1:F1:EB:97:C8:39:36:DA:AA:C4:4F:E1:67:D2:EF:A6:8A:33:D8:C2:DD:51:73:A5:03:43:5C:60:AF:07"
-            ]
+            "sha256_cert_fingerprints": fingerprints
         }
     }]
     return jsonify(data)
