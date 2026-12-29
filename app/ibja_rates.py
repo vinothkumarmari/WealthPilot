@@ -16,6 +16,86 @@ logger = logging.getLogger(__name__)
 _cache = {'data': None, 'timestamp': 0, 'ttl': 60}
 
 
+def _table_date(entry):
+    return datetime.strptime(entry['date'], '%d/%m/%Y').date()
+
+
+def _select_rate_rows(history_am, history_pm, ref_date=None):
+    """Pick the current-day and previous-day rows from IBJA's AM/PM tables.
+
+    IBJA's AM/PM tables can lag the headline gold rate by a session, so the
+    newest table row is not always "yesterday". Rows are matched by date:
+
+    * one row per date, the PM session preferred over AM (latest rate that day)
+    * current = the row dated `ref_date` (the date of the headline rates),
+      falling back to the newest row when that date isn't in the tables yet
+    * previous = the newest row dated strictly before `ref_date`
+    * platinum_current / platinum_previous: platinum only exists in the tables,
+      so when today's row is missing its change is measured between the two
+      newest rows instead of being reported as zero
+
+    `ref_date` defaults to the newest table date (headline assumed to match it).
+    Returns a dict of rows (any may be None).
+    """
+    by_date = {}
+    for entry in history_am:
+        by_date.setdefault(_table_date(entry), entry)
+    for entry in history_pm:
+        by_date[_table_date(entry)] = entry
+    if not by_date:
+        return {'current': None, 'previous': None, 'platinum_current': None, 'platinum_previous': None}
+
+    dates = sorted(by_date, reverse=True)
+    ref_date = ref_date or dates[0]
+    current = by_date.get(ref_date)
+    older = [d for d in dates if d < ref_date]
+    previous = by_date[older[0]] if older else None
+
+    platinum_current = current or by_date[dates[0]]
+    plat_older = [d for d in dates if d < _table_date(platinum_current)]
+    platinum_previous = by_date[plat_older[0]] if plat_older else None
+
+    return {
+        'current': current,
+        'previous': previous,
+        'platinum_current': platinum_current,
+        'platinum_previous': platinum_previous,
+    }
+
+
+def _save_snapshot(result):
+    """Persist the latest good rates so they survive restarts (best effort)."""
+    try:
+        from .models import db, RateSnapshot
+        snap = RateSnapshot.query.filter_by(source='ibja').first()
+        if not snap:
+            snap = RateSnapshot(source='ibja', data='{}')
+            db.session.add(snap)
+        snap.data = json.dumps(result)
+        db.session.commit()
+    except Exception as e:
+        logger.warning(f'Could not save IBJA snapshot: {e}')
+        try:
+            from .models import db
+            db.session.rollback()
+        except Exception:
+            pass
+
+
+def _load_snapshot():
+    """Last saved good rates, marked stale, or None."""
+    try:
+        from .models import RateSnapshot
+        snap = RateSnapshot.query.filter_by(source='ibja').first()
+        if snap:
+            data = json.loads(snap.data)
+            data['stale'] = True
+            return data
+    except Exception as e:
+        logger.warning(f'Could not load IBJA snapshot: {e}')
+    return None
+
+
 def fetch_ibja_rates():
     """Fetch live rates from ibjarates.com. Returns cached data if fresh."""
     now = time.time()
@@ -157,15 +237,23 @@ def fetch_ibja_rates():
                         elif tables_found == 2:
                             history_pm = entries
 
-        # Current silver & platinum from table
+        # Date of the headline rates = newest chart point (the chart tracks the
+        # headline); without a chart, assume the newest table row.
+        rates_date = None
+        if chart_gold:
+            rates_date = datetime.strptime(chart_gold[-1]['full_date'], '%d/%m/%Y').date()
+        picked = _select_rate_rows(history_am, history_pm, rates_date)
+
+        # Current silver: the chart point for the headline date if available,
+        # else the table row for that date, else the newest table row.
         silver_per_kg = None
-        platinum_per_10g = None
-        if history_pm:
-            silver_per_kg = history_pm[0].get('silver_999')
-            platinum_per_10g = history_pm[0].get('platinum_999')
-        elif history_am:
-            silver_per_kg = history_am[0].get('silver_999')
-            platinum_per_10g = history_am[0].get('platinum_999')
+        if chart_silver and rates_date and chart_silver[-1].get('price') and \
+                datetime.strptime(chart_silver[-1]['full_date'], '%d/%m/%Y').date() == rates_date:
+            silver_per_kg = round(chart_silver[-1]['price'] * 1000, 2)
+        else:
+            row = picked['current'] or picked['platinum_current']
+            silver_per_kg = row.get('silver_999') if row else None
+        platinum_per_10g = picked['platinum_current'].get('platinum_999') if picked['platinum_current'] else None
 
         silver_per_gram = round(silver_per_kg / 1000, 2) if silver_per_kg else None
 
@@ -240,11 +328,10 @@ def fetch_ibja_rates():
                         current_am = cells[1] if len(cells) > 1 else None
                         current_pm = cells[2] if len(cells) > 2 else None
 
-        # Previous day rates = yesterday's PM close (latest row in PM table)
+        # Previous day rates = last session before the headline date
         prev_day = {}
-        prev_source = history_pm if history_pm else (history_am if history_am else [])
-        if prev_source:
-            prev = prev_source[0]  # index 0 = latest (yesterday's closing)
+        prev = picked['previous']
+        if prev:
             prev_day = {
                 'gold_999': round(prev['gold_999'] / 10, 2),
                 'gold_995': round(prev['gold_995'] / 10, 2),
@@ -252,8 +339,10 @@ def fetch_ibja_rates():
                 'gold_750': round(prev['gold_750'] / 10, 2),
                 'gold_585': round(prev['gold_585'] / 10, 2),
                 'silver': round(prev['silver_999'] / 1000, 2),
-                'platinum': round(prev.get('platinum_999', 0) / 10, 2) if prev.get('platinum_999') else None,
             }
+        plat_prev = picked['platinum_previous']
+        if plat_prev and plat_prev.get('platinum_999'):
+            prev_day['platinum'] = round(plat_prev['platinum_999'] / 10, 2)
 
         result = {
             'success': True,
@@ -298,17 +387,25 @@ def fetch_ibja_rates():
             'silver_history': silver_history_day,
             'am_pm_data': am_pm_data,
             'prev_day': prev_day,
+            'rates_date': rates_date.strftime('%d %b %Y') if rates_date else None,
             'chart_data_points': len(chart_gold),
         }
 
+        if not gold_999:
+            raise ValueError('IBJA page layout changed: no headline gold rate found')
+
         _cache['data'] = result
         _cache['timestamp'] = now
+        _save_snapshot(result)
         return result
 
     except Exception as e:
         logger.error(f'IBJA scrape failed: {e}')
         if _cache['data']:
-            return _cache['data']
+            return dict(_cache['data'], stale=True)
+        snapshot = _load_snapshot()
+        if snapshot:
+            return snapshot
         return {
             'success': False,
             'error': str(e),

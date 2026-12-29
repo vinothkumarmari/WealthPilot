@@ -64,6 +64,17 @@ def _yahoo_chart(symbol, range_str='1d', interval='1d'):
     return None
 
 
+def _previous_close(data):
+    """Close of the session before the latest bar.
+
+    Yahoo's meta.chartPreviousClose is the close *before the requested range*
+    (a month ago for range=1mo), not yesterday's close, so take it from the
+    daily closes instead. Returns 0 when there aren't two sessions of data.
+    """
+    closes = [c for c in data.get('indicators', {}).get('quote', [{}])[0].get('close', []) if c]
+    return closes[-2] if len(closes) >= 2 else 0
+
+
 def fetch_mcx_gold():
     """Fetch MCX Gold data via GOLDBEES ETF (Nippon India Gold ETF on NSE).
     GOLDBEES tracks physical gold price in India, closely correlated with MCX."""
@@ -82,7 +93,7 @@ def fetch_mcx_gold():
 
     meta = data.get('meta', {})
     price = meta.get('regularMarketPrice', 0)
-    prev_close = meta.get('chartPreviousClose', 0)
+    prev_close = _previous_close(data)
 
     if price:
         # GOLDBEES 1 unit ≈ 0.01g of gold (approx). Derive per-gram price.
@@ -94,7 +105,7 @@ def fetch_mcx_gold():
 
         if prev_close:
             change = price - prev_close
-            result['gold_change'] = round(change, 2)
+            result['gold_change'] = round(change * 121.5, 2)  # per gram, same unit as gold_per_gram
             result['gold_change_pct'] = round(change / prev_close * 100, 2)
 
     # Get 1-month history for trend
@@ -130,7 +141,7 @@ def fetch_comex_gold():
     if gold_data:
         meta = gold_data.get('meta', {})
         price = meta.get('regularMarketPrice', 0)
-        prev_close = meta.get('chartPreviousClose', 0)
+        prev_close = _previous_close(gold_data)
 
         if price:
             result['gold_oz_usd'] = round(price, 2)

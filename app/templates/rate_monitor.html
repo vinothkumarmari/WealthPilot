@@ -101,26 +101,29 @@
 <div class="row mb-4">
     <div class="col-md-4 mb-3">
         <div class="card h-100">
-            <div class="card-header"><h6 class="mb-0"><span class="material-icons-outlined">diamond</span> Commodity Base Rates</h6></div>
+            <div class="card-header"><h6 class="mb-0"><span class="material-icons-outlined">diamond</span> Commodity Rates (IBJA)</h6></div>
             <div class="card-body">
+                {% if live %}
+                {% set rows = [('Gold (24K/gram)', live.gold['24K'].price_per_gram, '#FFD700'),
+                               ('Gold (22K/gram)', live.gold['22K'].price_per_gram, '#DAA520'),
+                               ('Gold (18K/gram)', live.gold['18K'].price_per_gram, '#B8860B'),
+                               ('Silver (per gram)', live.silver.price_per_gram, '#C0C0C0')] %}
+                {% for label, price, color in rows %}
                 <div class="d-flex justify-content-between mb-2">
-                    <span>Gold (24K/gram)</span>
-                    <strong style="color:#FFD700">₹{{ "{:,.0f}".format(rates.commodity.gold_24k_per_gram) }}</strong>
+                    <span>{{ label }}</span>
+                    <strong style="color:{{ color }}">{% if price %}₹{{ "{:,.0f}".format(price) }}{% else %}—{% endif %}</strong>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Gold (22K/gram)</span>
-                    <strong style="color:#DAA520">₹{{ "{:,.0f}".format(rates.commodity.gold_22k_per_gram) }}</strong>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Gold (18K/gram)</span>
-                    <strong style="color:#B8860B">₹{{ "{:,.0f}".format(rates.commodity.gold_18k_per_gram) }}</strong>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Silver (per gram)</span>
-                    <strong style="color:#C0C0C0">₹{{ "{:,.0f}".format(rates.commodity.silver_per_gram) }}</strong>
-                </div>
+                {% endfor %}
                 <hr>
-                <small class="text-muted">Gold 24K 10g: ₹{{ "{:,.0f}".format(rates.commodity.gold_24k_per_gram * 10) }} | Silver 1kg: ₹{{ "{:,.0f}".format(rates.commodity.silver_per_gram * 1000) }}</small>
+                <small class="text-muted">
+                    {% if live.stale %}<span class="badge bg-warning text-dark">Offline</span> Last received {{ live.last_updated }}
+                    {% else %}<span class="badge bg-success">LIVE</span> {{ live.last_updated }}{% endif %}
+                    · <a href="{{ url_for('main.gold_silver') }}">Full rates</a>
+                </small>
+                {% else %}
+                <p class="text-muted mb-2">Live rates are temporarily unavailable.</p>
+                <a href="{{ url_for('main.gold_silver') }}" class="btn btn-sm btn-outline-primary">Gold &amp; Silver page</a>
+                {% endif %}
             </div>
         </div>
     </div>

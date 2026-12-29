@@ -6361,15 +6361,17 @@ def gold_silver():
             'chart_data_points': live.get('chart_data_points', 0),
             'last_updated': live['last_updated'],
             'source': live['source'],
-            'live': True,
+            # Stale = last saved real rates shown because IBJA is unreachable
+            'live': not live.get('stale'),
         }
     else:
-        analysis = advisor.get_gold_silver_analysis()
-        analysis['source'] = 'Simulated (IBJA unavailable)'
-        analysis['live'] = False
-        analysis['am_pm_data'] = []
-        analysis['extra_purities'] = {}
-        analysis['chart_data_points'] = 0
+        # Never show simulated prices as rates; tell the user they're unavailable.
+        analysis = {
+            'unavailable': True,
+            'live': False,
+            'source': live.get('source', 'IBJA'),
+            'last_updated': live.get('last_updated'),
+        }
 
     return render_template('gold_silver.html', analysis=analysis)
 
@@ -6398,8 +6400,10 @@ def global_gold_prices():
 @subscription_required('pro_monthly')
 def rate_monitor():
     from .rate_monitor import get_rate_summary
+    from .ibja_rates import fetch_ibja_rates
     rates = get_rate_summary()
-    return render_template('rate_monitor.html', rates=rates)
+    live = fetch_ibja_rates()
+    return render_template('rate_monitor.html', rates=rates, live=live if live.get('success') else None)
 
 
 # ======================== GOLD PRICE PREDICTION ========================

@@ -710,3 +710,16 @@ class SafetyNetProfile(db.Model):
     has_pmjay = db.Column(db.Boolean, default=False)   # Ayushman Bharat PM-JAY
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
                            onupdate=lambda: datetime.now(timezone.utc))
+
+
+class RateSnapshot(db.Model):
+    """Last successfully fetched market rates per source (e.g. 'ibja').
+
+    Survives restarts, so when a source is down the app can show the last real
+    rates marked as offline instead of simulated numbers.
+    """
+    id = db.Column(db.Integer, primary_key=True)
+    source = db.Column(db.String(50), unique=True, nullable=False)
+    data = db.Column(db.Text, nullable=False)  # JSON
+    saved_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
+                         onupdate=lambda: datetime.now(timezone.utc))
