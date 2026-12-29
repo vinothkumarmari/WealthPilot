@@ -16,6 +16,8 @@ from urllib.parse import urlparse, parse_qs, urlencode, quote_plus
 import requests
 from bs4 import BeautifulSoup
 
+from .gemini import generate_json, GeminiError, api_key as gemini_api_key
+
 log = logging.getLogger(__name__)
 
 _HEADERS_BROWSER = {
@@ -221,12 +223,7 @@ HTML content (key parts):
 
 def _get_gemini_key():
     """Get Gemini API key from Flask config or env."""
-    try:
-        from flask import current_app
-        return current_app.config.get('GEMINI_API_KEY', '')
-    except RuntimeError:
-        import os
-        return os.environ.get('GEMINI_API_KEY', '')
+    return gemini_api_key()
 
 
 def _extract_key_html(html_text, max_chars=12000):
@@ -284,30 +281,10 @@ def _ai_extract_product(html_text, url=''):
     prompt = _GEMINI_EXTRACT_PROMPT + key_html
 
     try:
-        resp = requests.post(
-            f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}',
-            json={
-                'contents': [{'parts': [{'text': prompt}]}],
-                'generationConfig': {
-                    'temperature': 0.1,
-                    'maxOutputTokens': 1024,
-                    'responseMimeType': 'application/json',
-                }
-            },
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-
-        text = data['candidates'][0]['content']['parts'][0]['text']
-        text = re.sub(r'^```json\s*', '', text.strip())
-        text = re.sub(r'\s*```$', '', text.strip())
-        result = json.loads(text)
-
-        log.info('Gemini AI extracted: %s — ₹%s', result.get('name', '?')[:50], result.get('price'))
+        result = generate_json(prompt, temperature=0.1, max_tokens=1024, timeout=30)
+        log.info('Gemini AI extracted: %s — ₹%s', str(result.get('name', '?'))[:50], result.get('price'))
         return result
-
-    except Exception as e:
+    except GeminiError as e:
         log.warning('Gemini AI extraction failed for %s: %s', url[:80], e)
         return None
 
@@ -347,25 +324,8 @@ Rules:
 - Return ONLY valid JSON"""
 
     try:
-        resp = requests.post(
-            f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}',
-            json={
-                'contents': [{'parts': [{'text': prompt}]}],
-                'generationConfig': {
-                    'temperature': 0.4,
-                    'maxOutputTokens': 1024,
-                    'responseMimeType': 'application/json',
-                }
-            },
-            timeout=20,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        text = data['candidates'][0]['content']['parts'][0]['text']
-        text = re.sub(r'^```json\s*', '', text.strip())
-        text = re.sub(r'\s*```$', '', text.strip())
-        return json.loads(text)
-    except Exception as e:
+        return generate_json(prompt, temperature=0.4, max_tokens=1024, timeout=20)
+    except GeminiError as e:
         log.warning('AI search failed: %s', e)
         return {'results': [], 'error': str(e)}
 

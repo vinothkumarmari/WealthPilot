@@ -12,6 +12,8 @@ from datetime import datetime, date
 
 import requests
 
+from .gemini import generate_json, GeminiError, api_key as gemini_api_key
+
 log = logging.getLogger(__name__)
 
 # ── Regex patterns for common Indian bank SMS formats ──────────────────
@@ -75,12 +77,7 @@ _INCOME_TYPE_MAP = {
 
 def _get_gemini_key():
     """Get Gemini API key from Flask config or env."""
-    try:
-        from flask import current_app
-        return current_app.config.get('GEMINI_API_KEY', '')
-    except RuntimeError:
-        import os
-        return os.environ.get('GEMINI_API_KEY', '')
+    return gemini_api_key()
 
 
 # ── Gemini AI SMS Parser ──────────────────────────────────────────────
@@ -123,33 +120,12 @@ def _ai_parse_sms(sms_text):
     prompt = _SMS_PARSE_PROMPT + sms_text
 
     try:
-        resp = requests.post(
-            f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}',
-            json={
-                'contents': [{'parts': [{'text': prompt}]}],
-                'generationConfig': {
-                    'temperature': 0.1,
-                    'maxOutputTokens': 4096,
-                    'responseMimeType': 'application/json',
-                }
-            },
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-
-        text = data['candidates'][0]['content']['parts'][0]['text']
-        text = re.sub(r'^```json\s*', '', text.strip())
-        text = re.sub(r'\s*```$', '', text.strip())
-        result = json.loads(text)
-
+        result = generate_json(prompt, temperature=0.1, max_tokens=4096, timeout=30)
         if isinstance(result, dict):
             result = [result]
-
         log.info('Gemini parsed %d transactions from SMS', len(result))
         return result
-
-    except Exception as e:
+    except GeminiError as e:
         log.warning('Gemini SMS parse failed: %s', e)
         return None
 

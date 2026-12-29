@@ -80,6 +80,8 @@ class Config:
 
     # Google Gemini AI (for Price Tracker AI extraction)
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+    # Optional: pin a model (e.g. gemini-3.6-flash); empty = newest stable Flash, picked automatically
+    GEMINI_MODEL = os.environ.get('GEMINI_MODEL', '')
 
     # App Version (for cache busting static assets)
     APP_VERSION = os.environ.get('APP_VERSION', '12')
