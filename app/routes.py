@@ -6327,10 +6327,10 @@ def gold_silver():
         gold_tips = []
         if gold_data['24K']['trend'] == 'Bullish':
             gold_tips.append('Gold prices trending up — good if already invested, wait for dip to buy more')
-            gold_tips.append('Consider Sovereign Gold Bonds for 2.5% extra annual returns')
+            gold_tips.append('No new Sovereign Gold Bonds since Feb 2024 — consider Gold ETFs, or existing SGBs on NSE/BSE')
         else:
             gold_tips.append('Gold prices trending down — good buying opportunity')
-            gold_tips.append('Consider SIP-style gold investment via Gold ETF/SGB')
+            gold_tips.append('Consider SIP-style gold investment via Gold ETF or gold mutual fund')
         gold_tips.append('22K gold is best for jewelry, 24K for investment (coins/bars/ETFs)')
 
         silver_tips = []

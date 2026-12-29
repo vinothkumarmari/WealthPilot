@@ -561,8 +561,8 @@ class FinancialAdvisor:
         sgb_base = max(monthly_investable * 0.1, practical_min)
         sgb_min, sgb_max = build_range(sgb_base)
         suggestions.append({
-            'title': 'Sovereign Gold Bond (SGB)',
-            'description': f'SGB allocation range: ₹{sgb_min:,.0f} to ₹{sgb_max:,.0f}/month for gold exposure + 2.5% annual interest.',
+            'title': 'Gold ETF / Gold Mutual Fund',
+            'description': f'Gold allocation range: ₹{sgb_min:,.0f} to ₹{sgb_max:,.0f}/month via a Gold ETF or gold mutual fund SIP. (No new Sovereign Gold Bonds have been issued since Feb 2024.)',
             'amount': sgb_base,
             'min_amount': sgb_min,
             'max_amount': sgb_max,
@@ -721,7 +721,7 @@ class FinancialAdvisor:
                 'current_trend': 'Bullish',
                 'annual_return': '8-12%',
                 'options': [
-                    {'name': 'Sovereign Gold Bond (SGB)', 'min_invest': 5000, 'benefit': 'Gold returns + 2.5% annual interest, tax free on maturity', 'apply_url': 'https://www.rbi.org.in/Scripts/Faqsgoldbond.aspx'},
+                    {'name': 'Sovereign Gold Bond (SGB)', 'min_invest': 5000, 'benefit': 'No new issues since Feb 2024; existing bonds trade on NSE/BSE (gold returns + 2.5% interest, tax free on maturity)', 'apply_url': 'https://www.rbi.org.in/Scripts/Faqsgoldbond.aspx'},
                     {'name': 'Gold ETF', 'min_invest': 1000, 'benefit': 'High liquidity, no storage hassle, tracks gold price', 'apply_url': 'https://www.mutualfundssahihai.com/en'},
                     {'name': 'Digital Gold', 'min_invest': 100, 'benefit': 'Start with as low as ₹100, 24K purity guaranteed', 'apply_url': 'https://www.paytmmoney.com/digital-gold'},
                     {'name': 'Gold Mutual Fund', 'min_invest': 500, 'benefit': 'SIP option available, professionally managed', 'apply_url': 'https://www.mutualfundssahihai.com/en'},
@@ -1430,10 +1430,10 @@ class FinancialAdvisor:
         gold_trend_24k = gold_data['24K']['trend']
         if gold_trend_24k == 'Bullish':
             gold_tips.append('Gold prices trending up — good if already invested, wait for dip to buy more')
-            gold_tips.append('Consider Sovereign Gold Bonds for 2.5% extra annual returns')
+            gold_tips.append('No new Sovereign Gold Bonds since Feb 2024 — consider Gold ETFs, or existing SGBs on NSE/BSE')
         else:
             gold_tips.append('Gold prices trending down — good buying opportunity')
-            gold_tips.append('Consider SIP-style gold investment via Gold ETF/SGB')
+            gold_tips.append('Consider SIP-style gold investment via Gold ETF or gold mutual fund')
         gold_tips.append('22K gold is best for jewelry, 24K for investment (coins/bars/ETFs)')
 
         silver_tips = []

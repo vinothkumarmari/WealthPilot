@@ -18,7 +18,7 @@
                 <tbody>
                 {% for key, s in rates.small_savings.items() %}
                 <tr>
-                    <td class="fw-medium">{{ s.get('name', key) }}</td>
+                    <td class="fw-medium">{{ s.get('name', key) }}{% if s.note %}<br><small class="text-muted fw-normal">{{ s.note }}</small>{% endif %}</td>
                     <td><span class="badge bg-success fs-6">{{ s.rate }}%</span></td>
                     <td>{{ s.get('tenure', '-') }}</td>
                     <td><small>{{ s.get('tax', '-') }}</small></td>
@@ -75,7 +75,7 @@
 
 <!-- Tax Slabs -->
 <div class="card mb-4">
-    <div class="card-header"><h6 class="mb-0"><span class="material-icons-outlined">receipt</span> Income Tax Slabs — New Regime (FY 2025-26)</h6></div>
+    <div class="card-header"><h6 class="mb-0"><span class="material-icons-outlined">receipt</span> Income Tax Slabs — New Regime (FY 2026-27, unchanged in Budget 2026)</h6></div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-sm mb-0">
@@ -130,6 +130,7 @@
     <div class="col-md-8 mb-3">
         <div class="card h-100">
             <div class="card-header"><h6 class="mb-0"><span class="material-icons-outlined">account_balance</span> Bank FD Rates (General Citizen)</h6></div>
+            <div class="alert alert-warning small m-2 mb-0">Indicative rates from March 2025. Banks have changed FD rates since (RBI changed the repo rate in Dec 2026). Tap a bank to see its current rates.</div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-sm mb-0">
@@ -137,7 +138,7 @@
                         <tbody>
                         {% for bank, fd in rates.fd_rates.items() %}
                         <tr>
-                            <td class="fw-medium">{{ bank }}</td>
+                            <td class="fw-medium">{% if fd.url %}<a href="{{ fd.url }}" target="_blank" rel="noopener noreferrer">{{ bank }}</a>{% else %}{{ bank }}{% endif %}</td>
                             <td>{{ fd['1yr'] }}%</td>
                             <td>{{ fd['3yr'] }}%</td>
                             <td>{{ fd['5yr'] }}%</td>
@@ -172,6 +173,6 @@
 <div class="alert alert-info">
     <span class="material-icons-outlined" style="font-size:18px;vertical-align:middle">info</span>
     <strong>Auto-Sync:</strong> All rates shown here are used across the app — AI Suggestions, Investment Analysis, Tax Planning, Gold/Silver rates, and Govt Schemes pages all read from this central monitor.
-    Rates are verified quarterly. Last update: <strong>Q1 FY2025-26</strong>.
+    Small savings and PF rates verified for <strong>Q3 FY2026-27 (Oct–Dec 2026)</strong>. Bank FD rates are indicative; check the bank's site.
 </div>
 {% endblock %}

@@ -5,10 +5,11 @@ investment interest rates, tax slabs, and important URLs.
 Update this file quarterly or when the government announces changes.
 All templates and AI engine read from these values.
 
-Last verified: Q1 2025-26 (April 2025 – March 2026)
+Last verified: Q3 FY2026-27 (October – December 2026). Small savings rates were
+unchanged this quarter; the next revision is announced around 31 Dec 2026.
 """
 
-# ======================== SMALL SAVINGS SCHEME RATES (Q1 2025-26) ========================
+# ======================== SMALL SAVINGS SCHEME RATES (Q3 FY2026-27) ========================
 # Source: https://www.nsiindia.gov.in/ — Rates revised quarterly by Ministry of Finance
 
 SCHEME_RATES = {
@@ -19,7 +20,7 @@ SCHEME_RATES = {
         'tenure': '15 years',
         'tax': 'EEE (Exempt-Exempt-Exempt)',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
     'SSY': {
         'rate': 8.2,
@@ -29,7 +30,7 @@ SCHEME_RATES = {
         'tenure': '21 years from opening',
         'tax': 'EEE',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
     'SCSS': {
         'rate': 8.2,
@@ -38,7 +39,7 @@ SCHEME_RATES = {
         'tenure': '5 years',
         'tax': 'Interest taxable, 80C deduction',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
     'NSC': {
         'rate': 7.7,
@@ -46,7 +47,7 @@ SCHEME_RATES = {
         'tenure': '5 years',
         'tax': '80C deduction, interest taxable',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
     'KVP': {
         'rate': 7.5,
@@ -54,7 +55,7 @@ SCHEME_RATES = {
         'tenure': '115 months (doubles)',
         'tax': 'Interest taxable',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
     'MIS': {
         'rate': 7.4,
@@ -63,28 +64,28 @@ SCHEME_RATES = {
         'tenure': '5 years',
         'tax': 'Interest taxable',
         'url': 'https://www.nsiindia.gov.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
-    'TD_1yr': {'rate': 6.9, 'name': 'Time Deposit 1 Year', 'last_updated': 'Q1 FY2025-26'},
-    'TD_2yr': {'rate': 7.0, 'name': 'Time Deposit 2 Year', 'last_updated': 'Q1 FY2025-26'},
-    'TD_3yr': {'rate': 7.1, 'name': 'Time Deposit 3 Year', 'last_updated': 'Q1 FY2025-26'},
-    'TD_5yr': {'rate': 7.5, 'name': 'Time Deposit 5 Year', 'last_updated': 'Q1 FY2025-26'},
-    'RD': {'rate': 6.7, 'name': 'Recurring Deposit', 'last_updated': 'Q1 FY2025-26'},
+    'TD_1yr': {'rate': 6.9, 'name': 'Time Deposit 1 Year', 'last_updated': 'Q3 FY2026-27'},
+    'TD_2yr': {'rate': 7.0, 'name': 'Time Deposit 2 Year', 'last_updated': 'Q3 FY2026-27'},
+    'TD_3yr': {'rate': 7.1, 'name': 'Time Deposit 3 Year', 'last_updated': 'Q3 FY2026-27'},
+    'TD_5yr': {'rate': 7.5, 'name': 'Time Deposit 5 Year', 'last_updated': 'Q3 FY2026-27'},
+    'RD': {'rate': 6.7, 'name': 'Recurring Deposit', 'last_updated': 'Q3 FY2026-27'},
     'SGB': {
         'rate': 2.5,
         'name': 'Sovereign Gold Bond',
-        'note': '2.5% annual interest + gold price appreciation',
+        'note': 'No new issues since Feb 2024; existing SGBs trade on NSE/BSE. 2.5% interest + gold price.',
         'tenure': '8 years (exit after 5)',
         'url': 'https://www.rbi.org.in/',
-        'last_updated': 'Q1 FY2025-26',
+        'last_updated': 'Q3 FY2026-27',
     },
 }
 
 # ======================== PROVIDENT FUND RATES ========================
 
 PF_RATES = {
-    'EPF': {'rate': 8.25, 'name': 'Employee Provident Fund', 'last_updated': 'FY2024-25'},
-    'VPF': {'rate': 8.25, 'name': 'Voluntary Provident Fund', 'last_updated': 'FY2024-25'},
+    'EPF': {'rate': 8.25, 'name': 'Employee Provident Fund', 'last_updated': 'FY2025-26'},
+    'VPF': {'rate': 8.25, 'name': 'Voluntary Provident Fund', 'last_updated': 'FY2025-26'},
     'GPF': {'rate': 7.1, 'name': 'General Provident Fund', 'last_updated': 'FY2024-25'},
 }
 
@@ -96,7 +97,7 @@ NPS_RETURNS = {
     'Govt_G': {'range': (7, 9), 'name': 'NPS Tier I - Govt Securities (G)', 'last_updated': '2024'},
 }
 
-# ======================== TAX SLABS — NEW REGIME (FY 2025-26) ========================
+# ======================== TAX SLABS — NEW REGIME (FY 2025-26, unchanged for FY 2026-27 in Budget 2026) ========================
 
 NEW_TAX_SLABS = [
     (0, 400000, 0, 'Nil'),
@@ -153,14 +154,22 @@ COMMODITY_BASE = {
 }
 
 # ======================== BANK FD RATES (TOP BANKS, GENERAL CITIZEN) ========================
+# Indicative only (Mar 2025). Banks revise FD rates often (RBI changed the repo
+# rate again in Dec 2026), so the page links to each bank's official rate card.
 
 BANK_FD_RATES = {
-    'SBI': {'1yr': 6.80, '3yr': 7.00, '5yr': 6.50, 'last_updated': 'Mar 2025'},
-    'HDFC': {'1yr': 6.60, '3yr': 7.00, '5yr': 7.00, 'last_updated': 'Mar 2025'},
-    'ICICI': {'1yr': 6.70, '3yr': 7.00, '5yr': 7.00, 'last_updated': 'Mar 2025'},
-    'Axis': {'1yr': 6.70, '3yr': 7.10, '5yr': 7.00, 'last_updated': 'Mar 2025'},
-    'Kotak': {'1yr': 6.60, '3yr': 7.10, '5yr': 6.70, 'last_updated': 'Mar 2025'},
-    'PNB': {'1yr': 6.80, '3yr': 7.00, '5yr': 6.50, 'last_updated': 'Mar 2025'},
+    'SBI': {'1yr': 6.80, '3yr': 7.00, '5yr': 6.50, 'last_updated': 'Mar 2025',
+            'url': 'https://sbi.co.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits'},
+    'HDFC': {'1yr': 6.60, '3yr': 7.00, '5yr': 7.00, 'last_updated': 'Mar 2025',
+             'url': 'https://www.hdfcbank.com/personal/save/deposits/fixed-deposit-interest-rate'},
+    'ICICI': {'1yr': 6.70, '3yr': 7.00, '5yr': 7.00, 'last_updated': 'Mar 2025',
+              'url': 'https://www.icicibank.com/personal-banking/deposits/fixed-deposit/fd-interest-rates'},
+    'Axis': {'1yr': 6.70, '3yr': 7.10, '5yr': 7.00, 'last_updated': 'Mar 2025',
+             'url': 'https://www.axisbank.com/interest-rate-on-deposits'},
+    'Kotak': {'1yr': 6.60, '3yr': 7.10, '5yr': 6.70, 'last_updated': 'Mar 2025',
+              'url': 'https://www.kotak.com/en/personal-banking/deposits/fixed-deposit/fixed-deposit-interest-rate.html'},
+    'PNB': {'1yr': 6.80, '3yr': 7.00, '5yr': 6.50, 'last_updated': 'Mar 2025',
+            'url': 'https://www.pnb.bank.in/Interest-Rates-Deposit.html'},
 }
 
 

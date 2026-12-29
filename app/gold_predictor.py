@@ -499,7 +499,7 @@ def _generate_buy_advice(predictions, am_pm_pattern, am_avg_change, pm_to_next_a
     if mcx_comex.get('india_premium'):
         prem = mcx_comex['india_premium']
         if prem > 200:
-            advice['premium_note'] = f'India premium is high (₹{prem:,.0f}/gram over international price). Consider Gold ETF/SGB for lower premium.'
+            advice['premium_note'] = f'India premium is high (₹{prem:,.0f}/gram over international price). Consider Gold ETFs for lower premium.'
         elif prem < 50:
             advice['premium_note'] = f'India premium is low (₹{prem:,.0f}/gram). Good time for physical gold purchase.'
         else:
