@@ -20,6 +20,7 @@ MyWealthPilot is a comprehensive personal finance management application built w
 - **Government Schemes** — Central & state schemes, subsidies with apply links
 - **Goals** — Target-based tracking with SIP calculations
 - **Family Safety Net (Suraksha)** — 0–100 protection score across emergency fund, health, life, accident/pension and debt; ordered action plan; true-interest checker for moneylender, daily-finance and loan-app quotes; PMSBY/PMJJBY/APY/PM-JAY checklist
+- **Daily Money News** — Finance, business and investment headlines from 40+ public RSS feeds (ET, Mint, The Hindu, BusinessLine, RBI, SEBI, BBC, CNBC, state/city feeds), personalised by profession and state, with a daily digest notification
 - **My Inflation Rate** — Personal inflation from your own spending basket vs CPI, yearly rupee cost, lifestyle creep and idle-cash erosion
 - **Notifications** — Auto-generated alerts for premiums, EMIs, SIPs, goals
 - **Reports** — Monthly reports, category analysis, turnover

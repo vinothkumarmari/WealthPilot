@@ -456,6 +456,7 @@ MODULE_PLAN_REQUIREMENTS = {
     'main.crisis_alerts': 'starter',
     'main.inflation_rate': 'starter',
     'main.safety_net': 'starter',
+    'main.daily_news': 'starter',
     'main.education_fund': 'pro_monthly',
     'main.expense_forecast': 'pro_monthly',
     'main.budget_splitter': 'pro_monthly',
@@ -1856,6 +1857,13 @@ def dashboard():
     # Sync salary from actual income records
     _sync_user_salary(current_user)
     db.session.commit()
+
+    try:
+        _ensure_daily_news_digest(current_user)
+    except Exception as e:
+        from flask import current_app
+        db.session.rollback()
+        current_app.logger.warning(f'Daily news digest skipped: {e}')
 
     total_income = db.session.query(db.func.sum(Income.amount)).filter_by(user_id=current_user.id).scalar() or 0
     total_expenses = db.session.query(db.func.sum(Expense.amount)).filter_by(user_id=current_user.id).scalar() or 0
@@ -7235,6 +7243,48 @@ def inflation_rate():
         result=result,
         category_rates=CATEGORY_INFLATION,
         national_rate=NATIONAL_CPI_REFERENCE)
+
+
+# ======================== DAILY MONEY NEWS ========================
+
+@main.route('/news')
+@login_required
+def daily_news():
+    from flask import current_app
+    from .news import ensure_fresh, news_for_user, PROFESSION_TOPICS
+    try:
+        ensure_fresh(current_app._get_current_object())
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f'News refresh failed: {e}')
+    sections = news_for_user(current_user.profession, current_user.state)
+    return render_template('news.html',
+        sections=sections,
+        profession=current_user.profession if current_user.profession in PROFESSION_TOPICS else None,
+        state=current_user.state,
+        now=datetime.now(timezone.utc).replace(tzinfo=None))
+
+
+def _ensure_daily_news_digest(user):
+    """Post one notification a day (Indian date) with the user's top money headlines."""
+    from flask import current_app
+    from .news import ensure_fresh, digest_headlines
+    ist = timedelta(hours=5, minutes=30)
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    day_start_utc = (now_utc + ist).replace(hour=0, minute=0, second=0, microsecond=0) - ist
+    ensure_fresh(current_app._get_current_object(), wait_if_empty=False)
+    if Notification.query.filter(Notification.user_id == user.id, Notification.link == '/news',
+                                 Notification.created_at >= day_start_utc).first():
+        return
+    headlines = digest_headlines(user.profession, user.state)
+    if not headlines:
+        return
+    message = ' • '.join(h['title'] for h in headlines)
+    if len(message) > 495:
+        message = message[:495].rsplit(' ', 1)[0] + '…'
+    db.session.add(Notification(user_id=user.id, title="📰 Today's money news", message=message,
+                                category='info', icon='newspaper', link='/news'))
+    db.session.commit()
 
 
 # ======================== SURAKSHA — FAMILY SAFETY NET ========================

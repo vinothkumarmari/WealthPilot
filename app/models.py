@@ -723,3 +723,20 @@ class RateSnapshot(db.Model):
     data = db.Column(db.Text, nullable=False)  # JSON
     saved_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
                          onupdate=lambda: datetime.now(timezone.utc))
+
+
+class NewsArticle(db.Model):
+    """Daily Money News: a headline from a public RSS feed (title, short summary, link only)."""
+    __table_args__ = (
+        db.Index('ix_news_published', 'published_at'),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    link = db.Column(db.String(1000), unique=True, nullable=False)
+    title = db.Column(db.String(500), nullable=False)
+    summary = db.Column(db.String(400))
+    source = db.Column(db.String(100))
+    feed_id = db.Column(db.String(50))
+    scope = db.Column(db.String(20))   # international, national, government, state
+    topic = db.Column(db.String(20))   # profession topic of the feed, if any
+    published_at = db.Column(db.DateTime, nullable=False)  # naive UTC
+    fetched_at = db.Column(db.DateTime)

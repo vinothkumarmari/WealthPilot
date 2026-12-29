@@ -156,6 +156,10 @@
             </a>
 
             <div class="sidebar-divider"><small>{{ t('TOOLS & INFO') }}</small></div>
+            <a href="{{ url_for('main.daily_news') }}" class="nav-link {% if request.endpoint == 'main.daily_news' %}active{% endif %}" title="{{ t('Daily Money News') }}">
+                <span class="material-icons-outlined">newspaper</span>
+                <span>{{ t('Daily Money News') }}</span>
+            </a>
             <a href="{{ url_for('main.tax_planning') }}" class="nav-link {% if request.endpoint == 'main.tax_planning' %}active{% endif %}" title="{{ t('Tax Planning') }}">
                 <span class="material-icons-outlined">receipt</span>
                 <span>{{ t('Tax Planning') }}</span>

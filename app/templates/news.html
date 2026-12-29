@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Daily Money News - MyWealthPilot{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h4><span class="material-icons-outlined">newspaper</span> {{ t('Daily Money News') }}</h4>
+    <p class="text-muted">{{ t('Finance, business and investment news from India, your state and the world, picked for your profession.') }}</p>
+</div>
+
+{% macro time_ago(d) -%}
+    {%- set mins = ((now - d).total_seconds() // 60)|int -%}
+    {%- if mins < 60 -%}{{ [mins, 1]|max }} {{ t('min ago') }}
+    {%- elif mins < 1440 -%}{{ mins // 60 }} {{ t('h ago') }}
+    {%- else -%}{{ mins // 1440 }} {{ t('d ago') }}{%- endif -%}
+{%- endmacro %}
+
+{% macro article_list(items, empty_text) %}
+    {% if not items %}
+    <p class="text-muted small py-3 mb-0">{{ empty_text }}</p>
+    {% else %}
+    <div class="list-group list-group-flush">
+        {% for a in items %}
+        <a href="{{ a.link }}" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action px-0 py-3">
+            <div class="fw-semibold">{{ a.title }}</div>
+            {% if a.summary %}<div class="small text-muted mt-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ a.summary }}</div>{% endif %}
+            <div class="small mt-1"><span class="badge bg-light text-dark border">{{ a.source }}</span> <span class="text-muted">· {{ time_ago(a.published_at) }}</span></div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endmacro %}
+
+{% set tabs = [
+    ('for_you', 'person', t('For You'), sections.for_you),
+    ('state', 'location_on', state or t('My State'), sections.state),
+    ('national', 'flag', t('India'), sections.national),
+    ('government', 'account_balance', t('Govt & Regulators'), sections.government),
+    ('international', 'public', t('World'), sections.international),
+] %}
+{% set first = 'for_you' if profession else 'national' %}
+
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-auto" role="tablist" style="white-space:nowrap">
+    {% for key, icon, label, items in tabs %}
+    <li class="nav-item">
+        <button class="nav-link {% if key == first %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#news-{{ key }}" type="button">
+            <span class="material-icons-outlined align-middle" style="font-size:18px">{{ icon }}</span> {{ label }}
+            {% if items %}<span class="badge bg-secondary ms-1">{{ items|length }}</span>{% endif %}
+        </button>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="card">
+    <div class="card-body tab-content">
+        <div class="tab-pane fade {% if first == 'for_you' %}show active{% endif %}" id="news-for_you">
+            {% if not profession %}
+            <div class="alert alert-info small mb-0">
+                {{ t('Set your profession in your profile to see news picked for your work.') }}
+                <a href="{{ url_for('main.profile') }}" class="alert-link">{{ t('Update profile') }}</a>
+            </div>
+            {% else %}
+            <h6 class="text-muted mb-0">{{ t('News for') }} {{ t(profession) }}</h6>
+            {{ article_list(sections.for_you, t('No new stories for your profession in the last 2 days.')) }}
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="news-state">
+            {% if not state %}
+            <div class="alert alert-info small mb-0">
+                {{ t('Set your state in your profile to see money news from your state.') }}
+                <a href="{{ url_for('main.profile') }}" class="alert-link">{{ t('Update profile') }}</a>
+            </div>
+            {% else %}
+            {{ article_list(sections.state, t('No money news from your state in the last 7 days.')) }}
+            {% endif %}
+        </div>
+        <div class="tab-pane fade {% if first == 'national' %}show active{% endif %}" id="news-national">
+            {{ article_list(sections.national, t('No news available right now. Please check again soon.')) }}
+        </div>
+        <div class="tab-pane fade" id="news-government">
+            {{ article_list(sections.government, t('No new announcements from RBI or SEBI in the last 2 days.')) }}
+        </div>
+        <div class="tab-pane fade" id="news-international">
+            {{ article_list(sections.international, t('No news available right now. Please check again soon.')) }}
+        </div>
+    </div>
+</div>
+
+<p class="small text-muted mt-3">{{ t('Headlines and short summaries from public news feeds, updated every 30 minutes. Tap a story to read it on the publisher\'s website. News is for information only and is not investment advice.') }}</p>
+{% endblock %}
