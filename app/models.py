@@ -85,6 +85,7 @@ class User(UserMixin, db.Model):
     farmer_logs = db.relationship('FarmerLog', backref='user', lazy=True, cascade='all, delete-orphan')
     farmer_season_plans = db.relationship('FarmerSeasonPlan', backref='user', lazy=True, cascade='all, delete-orphan')
     safety_net_profile = db.relationship('SafetyNetProfile', backref='user', uselist=False, lazy=True, cascade='all, delete-orphan')
+    epf_years = db.relationship('EpfPassbookYear', backref='user', lazy=True, cascade='all, delete-orphan')
 
 
 class Income(db.Model):
@@ -708,6 +709,36 @@ class SafetyNetProfile(db.Model):
     has_pmjjby = db.Column(db.Boolean, default=False)  # PM Jeevan Jyoti Bima Yojana
     has_apy = db.Column(db.Boolean, default=False)     # Atal Pension Yojana
     has_pmjay = db.Column(db.Boolean, default=False)   # Ayushman Bharat PM-JAY
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
+                           onupdate=lambda: datetime.now(timezone.utc))
+
+
+class EpfPassbookYear(db.Model):
+    """One financial year of an EPF account, read from the member's EPFO passbook PDF.
+
+    Only yearly totals are stored. UAN and Member ID are kept masked (last 4 digits).
+    """
+    __table_args__ = (
+        db.UniqueConstraint('user_id', 'account', 'fy_start', name='uq_epf_year'),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    account = db.Column(db.String(40), nullable=False)      # masked Member ID, e.g. XXXXXXXXXXXXXXXXXX2345
+    uan_masked = db.Column(db.String(20))
+    establishment = db.Column(db.String(150))
+    fy_start = db.Column(db.Integer, nullable=False)        # 2023 = FY 2023-24
+    opening_ee = db.Column(db.Float, default=0)
+    opening_er = db.Column(db.Float, default=0)
+    contrib_ee = db.Column(db.Float, default=0)
+    contrib_er = db.Column(db.Float, default=0)
+    contrib_pension = db.Column(db.Float, default=0)
+    transfer_in = db.Column(db.Float, default=0)
+    withdrawal = db.Column(db.Float, default=0)
+    interest_ee = db.Column(db.Float, default=0)
+    interest_er = db.Column(db.Float, default=0)
+    closing_ee = db.Column(db.Float, default=0)
+    closing_er = db.Column(db.Float, default=0)
+    verified = db.Column(db.Boolean, default=False)         # totals reconcile with EPFO's closing balance
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc),
                            onupdate=lambda: datetime.now(timezone.utc))
 

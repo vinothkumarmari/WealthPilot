@@ -468,6 +468,7 @@ MODULE_PLAN_REQUIREMENTS = {
     'main.emergency_fund': 'starter',
     'main.crisis_alerts': 'starter',
     'main.inflation_rate': 'starter',
+    'main.pf_passbook': 'starter',
     'main.safety_net': 'starter',
     'main.daily_news': 'starter',
     'main.education_fund': 'pro_monthly',
@@ -1846,11 +1847,11 @@ def delete_account():
     # Delete all user data
     user_id = current_user.id
     try:
-        from .models import PaymentTransaction
+        from .models import PaymentTransaction, EpfPassbookYear
         for model_class in [Income, Expense, Investment, Asset, FinancialGoal,
                             InsurancePolicy, PremiumPayment, Scheme, SIP, Budget,
                             Loan, BankAccount, ProvidentFund, Feedback, Notification,
-                            FamilyMember, PaymentTransaction]:
+                            FamilyMember, PaymentTransaction, EpfPassbookYear]:
             model_class.query.filter_by(user_id=user_id).delete()
         user_obj = db.session.get(User, user_id)
         if user_obj:
@@ -3403,6 +3404,12 @@ def delete_investment(id):
 
 # ======================== PROVIDENT FUND ========================
 
+def _mask_uan(value):
+    """Store only the last 4 digits of a UAN; the full number is never needed."""
+    from .epf import mask_id
+    return mask_id(value)
+
+
 @main.route('/add-pf', methods=['POST'])
 @login_required
 def add_pf():
@@ -3418,7 +3425,7 @@ def add_pf():
     pf = ProvidentFund(
         user_id=current_user.id,
         pf_type=request.form.get('pf_type', 'EPF'),
-        uan_number=request.form.get('uan_number', '').strip(),
+        uan_number=_mask_uan(request.form.get('uan_number', '')),
         employer=request.form.get('employer', '').strip(),
         employee_contribution=employee_contribution,
         employer_contribution=employer_contribution,
@@ -7259,6 +7266,118 @@ def inflation_rate():
         result=result,
         category_rates=CATEGORY_INFLATION,
         national_rate=NATIONAL_CPI_REFERENCE)
+
+
+# ======================== EPF PASSBOOK ========================
+
+_EPF_FIELDS = ('opening_ee', 'opening_er', 'contrib_ee', 'contrib_er', 'contrib_pension',
+               'transfer_in', 'withdrawal', 'interest_ee', 'interest_er', 'closing_ee', 'closing_er')
+
+
+def _epf_rows(uid):
+    from .models import EpfPassbookYear
+    rows = EpfPassbookYear.query.filter_by(user_id=uid).order_by(
+        EpfPassbookYear.fy_start, EpfPassbookYear.account).all()
+    return [dict({f: float(getattr(r, f) or 0) for f in _EPF_FIELDS},
+                 account=r.account, uan_masked=r.uan_masked or '', establishment=r.establishment or '',
+                 fy_start=r.fy_start, verified=bool(r.verified)) for r in rows]
+
+
+def _sync_epf_to_pf(uid, account, uan_masked, establishment, closing):
+    """Keep one ProvidentFund row per passbook account so net worth includes it."""
+    marker = f'EPFO passbook {account}'
+    pf = ProvidentFund.query.filter_by(user_id=uid, pf_type='EPF', notes=marker).first()
+    if not pf:
+        pf = ProvidentFund(user_id=uid, pf_type='EPF', notes=marker)
+        db.session.add(pf)
+    pf.uan_number = uan_masked
+    pf.employer = establishment or 'EPF account'
+    pf.total_balance = closing
+    pf.interest_rate = 8.25
+
+
+@main.route('/pf-passbook', methods=['GET', 'POST'])
+@limiter.limit('10 per minute', methods=['POST'])
+@login_required
+def pf_passbook():
+    from .epf import read_passbook_pdf, PassbookError, DECLARED_RATES, MISSED_CALL_NUMBER, SMS_NUMBER, fy_label, summarise
+    from .models import EpfPassbookYear
+    uid = current_user.id
+
+    if request.method == 'POST':
+        files = [f for f in request.files.getlist('passbooks') if f and f.filename][:10]
+        if not files:
+            flash('Please choose at least one passbook PDF.', 'warning')
+            return redirect(url_for('main.pf_passbook'))
+        imported, unverified = 0, 0
+        for f in files:
+            try:
+                # Read in memory only; the file is never saved
+                parsed = read_passbook_pdf(f.read(5 * 1024 * 1024 + 1))
+            except PassbookError as e:
+                flash(f'{f.filename[:60]}: {e}', 'danger')
+                continue
+            account = parsed['member_masked'] or parsed['uan_masked'] or 'EPF'
+            for y in parsed['years']:
+                row = EpfPassbookYear.query.filter_by(user_id=uid, account=account, fy_start=y['fy_start']).first()
+                if not row:
+                    row = EpfPassbookYear(user_id=uid, account=account, fy_start=y['fy_start'])
+                    db.session.add(row)
+                for field in _EPF_FIELDS:
+                    setattr(row, field, y[field] or 0)
+                row.uan_masked = parsed['uan_masked']
+                row.establishment = parsed['establishment']
+                row.verified = y['verified']
+                imported += 1
+                unverified += 0 if y['verified'] else 1
+            latest = parsed['years'][-1]
+            db.session.flush()
+            newest = EpfPassbookYear.query.filter_by(user_id=uid, account=account).order_by(EpfPassbookYear.fy_start.desc()).first()
+            _sync_epf_to_pf(uid, account, parsed['uan_masked'], parsed['establishment'],
+                            (newest.closing_ee or 0) + (newest.closing_er or 0) if newest else latest['closing_ee'] + latest['closing_er'])
+        db.session.commit()
+        if imported:
+            flash(f'Imported {imported} year(s) from your passbook. The PDF was not stored.', 'success')
+        if unverified:
+            flash(f"{unverified} year(s) don't add up exactly to EPFO's closing balance. They are marked \"check\"; compare them with your passbook.", 'warning')
+        return redirect(url_for('main.pf_passbook'))
+
+    rows = _epf_rows(uid)
+    years = sorted({r['fy_start'] for r in rows})
+    by_year = []
+    for fy in years:
+        yr = [r for r in rows if r['fy_start'] == fy]
+        by_year.append({
+            'fy_start': fy, 'label': fy_label(fy),
+            'employee': sum(r['contrib_ee'] for r in yr),
+            'employer': sum(r['contrib_er'] for r in yr),
+            'pension': sum(r['contrib_pension'] for r in yr),
+            'interest': sum(r['interest_ee'] + r['interest_er'] for r in yr),
+            'withdrawal': sum(r['withdrawal'] for r in yr),
+            'closing': sum(r['closing_ee'] + r['closing_er'] for r in yr),
+            'declared_rate': DECLARED_RATES.get(fy),
+            'verified': all(r['verified'] for r in yr),
+        })
+    accounts = {}
+    for r in rows:
+        accounts[r['account']] = r  # rows are year-ordered, so the last one is the latest
+    return render_template('pf_passbook.html',
+        by_year=by_year,
+        accounts=list(accounts.values()),
+        summary=summarise(rows) if rows else None,
+        missed_call=MISSED_CALL_NUMBER, sms_number=SMS_NUMBER)
+
+
+@main.route('/pf-passbook/delete', methods=['POST'])
+@login_required
+def pf_passbook_delete():
+    from .models import EpfPassbookYear
+    uid = current_user.id
+    EpfPassbookYear.query.filter_by(user_id=uid).delete()
+    ProvidentFund.query.filter(ProvidentFund.user_id == uid, ProvidentFund.notes.like('EPFO passbook %')).delete(synchronize_session=False)
+    db.session.commit()
+    flash('All PF passbook data has been deleted.', 'info')
+    return redirect(url_for('main.pf_passbook'))
 
 
 # ======================== DAILY MONEY NEWS ========================

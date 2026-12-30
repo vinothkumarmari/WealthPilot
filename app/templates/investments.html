@@ -434,7 +434,8 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">UAN Number</label>
-                            <input type="text" name="uan_number" class="form-control" placeholder="12-digit UAN">
+                            <input type="text" name="uan_number" class="form-control" placeholder="12-digit UAN" inputmode="numeric" maxlength="12">
+                            <div class="form-text">{{ t('Only the last 4 digits are saved.') }}</div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Employer</label>

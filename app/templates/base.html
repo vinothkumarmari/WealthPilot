@@ -121,6 +121,10 @@
                     <span class="material-icons-outlined">trending_up</span>
                     <span>{{ t('Investments') }}</span>
                 </a>
+                <a href="{{ url_for('main.pf_passbook') }}" class="nav-link {% if request.endpoint == 'main.pf_passbook' %}active{% endif %}" title="{{ t('PF Passbook') }}">
+                    <span class="material-icons-outlined">savings</span>
+                    <span>{{ t('PF Passbook') }}</span>
+                </a>
                 <a href="{{ url_for('main.policies') }}" class="nav-link {% if request.endpoint == 'main.policies' %}active{% endif %}" title="{{ t('Policies') }}">
                     <span class="material-icons-outlined">shield</span>
                     <span>{{ t('Policies') }}</span>

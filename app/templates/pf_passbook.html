@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}PF Passbook - MyWealthPilot{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h4><span class="material-icons-outlined">savings</span> {{ t('PF Passbook') }}</h4>
+    <p class="text-muted">{{ t('Your EPF balance, contributions and interest year by year, from your official EPFO passbook.') }}</p>
+</div>
+
+{% if summary %}
+<div class="row mb-3">
+    <div class="col-6 col-lg-3 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">{{ t('PF balance') }}</div>
+            <div class="fs-4 fw-bold">₹{{ summary.balance | inr }}</div>
+            <div class="small text-muted">{{ t('As of') }} FY {{ summary.as_of }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">{{ t('Interest earned') }}</div>
+            <div class="fs-4 fw-bold text-success">₹{{ summary.interest_total | inr }}</div>
+            <div class="small text-muted">{{ t('All years uploaded') }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">{{ t('Your contribution') }}</div>
+            <div class="fs-5 fw-bold">₹{{ summary.employee_total | inr }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">{{ t('Employer contribution') }}</div>
+            <div class="fs-5 fw-bold">₹{{ summary.employer_total | inr }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h6 class="mb-0">{{ t('Year by year') }}</h6>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small text-muted" for="fyFrom">{{ t('From') }}</label>
+            <select id="fyFrom" class="form-select form-select-sm" style="width:auto">
+                {% for y in by_year %}<option value="{{ y.fy_start }}" {% if loop.first %}selected{% endif %}>{{ y.label }}</option>{% endfor %}
+            </select>
+            <label class="small text-muted" for="fyTo">{{ t('To') }}</label>
+            <select id="fyTo" class="form-select form-select-sm" style="width:auto">
+                {% for y in by_year %}<option value="{{ y.fy_start }}" {% if loop.last %}selected{% endif %}>{{ y.label }}</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="card-body">
+        <div style="position:relative;height:300px"><canvas id="pfChart"></canvas></div>
+        <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle mb-0" id="pfTable">
+                <thead><tr>
+                    <th>FY</th>
+                    <th class="text-end">{{ t('You') }}</th>
+                    <th class="text-end">{{ t('Employer') }}</th>
+                    <th class="text-end">{{ t('Interest') }}</th>
+                    <th class="text-end d-none d-sm-table-cell">{{ t('EPF rate') }}</th>
+                    <th class="text-end">{{ t('Closing balance') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for y in by_year %}
+                <tr data-fy="{{ y.fy_start }}">
+                    <td>{{ y.label }}
+                        {% if not y.verified %}<span class="badge bg-warning text-dark ms-1" title="{{ t('Totals do not add up exactly to the closing balance. Compare with your passbook.') }}">{{ t('check') }}</span>{% endif %}
+                    </td>
+                    <td class="text-end">₹{{ y.employee | inr }}</td>
+                    <td class="text-end">₹{{ y.employer | inr }}</td>
+                    <td class="text-end text-success">₹{{ y.interest | inr }}</td>
+                    <td class="text-end d-none d-sm-table-cell">{% if y.declared_rate %}{{ '%.2f'|format(y.declared_rate) }}%{% else %}-{% endif %}</td>
+                    <td class="text-end fw-semibold">₹{{ y.closing | inr }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted mt-2 mb-0">{{ t('Pension (EPS) contributions go to your pension, not your PF balance, so they are not included above.') }}
+            {{ t('EPF rate is the rate declared by EPFO for that year.') }}</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><h6 class="mb-0">{{ t('Accounts') }}</h6></div>
+    <div class="card-body">
+        {% for a in accounts %}
+        <div class="d-flex justify-content-between align-items-center {% if not loop.last %}border-bottom pb-2 mb-2{% endif %}">
+            <div>
+                <div class="fw-semibold">{{ a.establishment or t('EPF account') }}</div>
+                <div class="small text-muted">{{ t('Member ID') }} ••••{{ a.account[-4:] }}{% if a.uan_masked %} · UAN ••••{{ a.uan_masked[-4:] }}{% endif %}</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold">₹{{ (a.closing_ee + a.closing_er) | inr }}</div>
+                <div class="small text-muted">FY {{ a.fy_start }}-{{ '%02d'|format((a.fy_start + 1) % 100) }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-7 mb-3">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0">{% if summary %}{{ t('Add or update passbooks') }}{% else %}{{ t('Upload your EPF passbook') }}{% endif %}</h6></div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="file" name="passbooks" class="form-control mb-2" accept="application/pdf,.pdf" multiple required>
+                    <div class="form-text mb-3">{{ t('One PDF per financial year. You can select several at once (up to 10, 5 MB each).') }}</div>
+                    <button type="submit" class="btn btn-primary"><span class="material-icons-outlined align-middle" style="font-size:18px">upload_file</span> {{ t('Read passbook') }}</button>
+                </form>
+                <hr>
+                <h6 class="small fw-bold">{{ t('How to download your passbook') }}</h6>
+                <ol class="small mb-0 ps-3">
+                    <li>{{ t('Log in on the EPFO passbook site with your UAN and EPFO password') }}: <a href="https://passbook.epfindia.gov.in/" target="_blank" rel="noopener">passbook.epfindia.gov.in</a></li>
+                    <li>{{ t('Choose your Member ID and the financial year.') }}</li>
+                    <li>{{ t('Tap Download Passbook and upload that PDF here.') }}</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-3">
+        <div class="card h-100" style="border-left:4px solid var(--bs-success)">
+            <div class="card-body">
+                <h6 class="fw-bold"><span class="material-icons-outlined align-middle text-success">verified_user</span> {{ t('Your data stays safe') }}</h6>
+                <ul class="small mb-3 ps-3">
+                    <li>{{ t('We never ask for your EPFO password or OTP.') }}</li>
+                    <li>{{ t('The PDF is read once and not stored.') }}</li>
+                    <li>{{ t('We keep only yearly totals. Your name, date of birth and monthly wages are not saved.') }}</li>
+                    <li>{{ t('UAN and Member ID are saved masked, showing only the last 4 digits.') }}</li>
+                </ul>
+                <h6 class="small fw-bold">{{ t('Quick balance check, free from EPFO') }}</h6>
+                <p class="small mb-1">{{ t('Missed call from your UAN-registered mobile') }}: <a href="tel:{{ missed_call }}">{{ missed_call }}</a></p>
+                <p class="small mb-0">{{ t('SMS this text to') }} <a href="sms:{{ sms_number }}">{{ sms_number }}</a>: <code>EPFOHO UAN ENG</code></p>
+                {% if summary %}
+                <form method="POST" action="{{ url_for('main.pf_passbook_delete') }}" class="mt-3" onsubmit="return wpConfirmSync(this, '{{ t('Delete all PF passbook data?') }}')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Delete my PF data') }}</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if summary %}
+<script>
+(function () {
+    const data = {{ by_year | tojson }};
+    const css = getComputedStyle(document.documentElement);
+    const muted = css.getPropertyValue('--text-secondary') || '#888';
+    const chart = new Chart(document.getElementById('pfChart'), {
+        data: {
+            labels: [],
+            datasets: [
+                { type: 'bar', label: {{ t('You') | tojson }}, data: [], backgroundColor: '#6C5CE7', stack: 'c' },
+                { type: 'bar', label: {{ t('Employer') | tojson }}, data: [], backgroundColor: '#74B9FF', stack: 'c' },
+                { type: 'bar', label: {{ t('Interest') | tojson }}, data: [], backgroundColor: '#00B894', stack: 'c' },
+                { type: 'line', label: {{ t('Closing balance') | tojson }}, data: [], borderColor: '#FDCB6E', backgroundColor: '#FDCB6E', yAxisID: 'y2', tension: 0.3 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ₹' + Math.round(c.parsed.y).toLocaleString('en-IN') } } },
+            scales: {
+                x: { stacked: true, ticks: { color: muted } },
+                y: { stacked: true, ticks: { color: muted, callback: v => '₹' + Number(v).toLocaleString('en-IN') } },
+                y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: muted, callback: v => '₹' + Number(v).toLocaleString('en-IN') } }
+            }
+        }
+    });
+    const from = document.getElementById('fyFrom'), to = document.getElementById('fyTo');
+    function render() {
+        let a = +from.value, b = +to.value;
+        if (a > b) { [a, b] = [b, a]; }
+        const rows = data.filter(y => y.fy_start >= a && y.fy_start <= b);
+        chart.data.labels = rows.map(y => y.label);
+        chart.data.datasets[0].data = rows.map(y => y.employee);
+        chart.data.datasets[1].data = rows.map(y => y.employer);
+        chart.data.datasets[2].data = rows.map(y => y.interest);
+        chart.data.datasets[3].data = rows.map(y => y.closing);
+        chart.update();
+        document.querySelectorAll('#pfTable tbody tr').forEach(tr => {
+            const fy = +tr.dataset.fy;
+            tr.style.display = (fy >= a && fy <= b) ? '' : 'none';
+        });
+    }
+    from.addEventListener('change', render);
+    to.addEventListener('change', render);
+    render();
+})();
+</script>
+{% endif %}
+{% endblock %}
