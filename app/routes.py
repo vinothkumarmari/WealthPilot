@@ -73,7 +73,10 @@ def assetlinks():
     fingerprint (Play Console > App integrity) must be listed here or the
     installed app shows a browser address bar.
     """
-    fingerprints = ["79:88:D1:F1:EB:97:C8:39:36:DA:AA:C4:4F:E1:67:D2:EF:A6:8A:33:D8:C2:DD:51:73:A5:03:43:5C:60:AF:07"]
+    fingerprints = [
+        "79:88:D1:F1:EB:97:C8:39:36:DA:AA:C4:4F:E1:67:D2:EF:A6:8A:33:D8:C2:DD:51:73:A5:03:43:5C:60:AF:07",  # upload key
+        "6E:73:95:32:A9:33:DA:B9:3B:C1:91:1E:EE:8F:83:14:73:4E:62:49:7D:4F:B2:BD:A4:17:7A:E0:87:93:6E:02",  # Play app signing key
+    ]
     for fp in os.environ.get('ANDROID_SHA256_FINGERPRINTS', '').split(','):
         fp = fp.strip().upper()
         if re.fullmatch(r'([0-9A-F]{2}:){31}[0-9A-F]{2}', fp) and fp not in fingerprints:
