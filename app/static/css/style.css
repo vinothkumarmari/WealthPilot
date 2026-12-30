@@ -1278,3 +1278,39 @@ body {
     .btn-sm { min-height: 36px; min-width: 36px; }
     .table .btn-sm { margin-bottom: 4px; }
 }
+
+/* ============ SIDEBAR GROUPS (collapsible categories) ============ */
+.sidebar-group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    padding-top: 12px;
+    padding-bottom: 6px;
+    min-height: 40px;
+}
+.sidebar-group-toggle:hover small { color: rgba(255,255,255,0.75); }
+.sidebar-group-chev {
+    font-size: 18px;
+    color: rgba(255,255,255,0.45);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0;
+}
+.sidebar.expanded .sidebar-group-chev { opacity: 1; }
+.sidebar-group-toggle[aria-expanded="false"] .sidebar-group-chev { transform: rotate(-90deg); }
+.sidebar-group-items.collapsed { display: none; }
+/* Searching shows every match, whatever the group state */
+.sidebar-nav.searching .sidebar-group-items.collapsed { display: block; }
+.sidebar-nav .sidebar-group-items.search-hidden { display: none !important; }
+/* Desktop icon-only sidebar: show all icons, groups only apply when expanded */
+@media (min-width: 992px) {
+    .sidebar:not(.expanded) .sidebar-group-items.collapsed { display: block; }
+}
+/* Phones/tablets: the sidebar slides in fully labelled */
+@media (max-width: 991.98px) {
+    .sidebar .sidebar-group-chev { opacity: 1; }
+}

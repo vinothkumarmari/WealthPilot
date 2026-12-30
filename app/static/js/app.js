@@ -208,6 +208,28 @@ function filterTableByCol(tableId, colIndex, value) {
     if (searchInput) searchInput.value = '';
 }
 
+// ============ SIDEBAR GROUPS (collapsible categories) ============
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.sidebar-group-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            // Desktop icon-only sidebar: expand it first so the group labels are readable
+            if (sidebar && !sidebar.classList.contains('expanded') && window.innerWidth >= 992) {
+                toggleSidebarExpand();
+            }
+            const items = document.querySelector('.sidebar-group-items[data-group="' + btn.dataset.group + '"]');
+            if (!items) return;
+            const open = items.classList.toggle('collapsed') === false;
+            btn.setAttribute('aria-expanded', open);
+            try {
+                const saved = JSON.parse(localStorage.getItem('sidebar_groups') || '{}');
+                saved[btn.dataset.group] = open;
+                localStorage.setItem('sidebar_groups', JSON.stringify(saved));
+            } catch (e) {}
+        });
+    });
+});
+
 // ============ SIDEBAR SEARCH / FILTER ============
 (function() {
     document.addEventListener('DOMContentLoaded', function() {
@@ -218,7 +240,6 @@ function filterTableByCol(tableId, colIndex, value) {
 
         const nav = document.querySelector('.sidebar-nav');
         const links = nav.querySelectorAll('.nav-link');
-        const dividers = nav.querySelectorAll('.sidebar-divider');
 
         // Clicking search icon in collapsed sidebar expands it
         const searchIcon = document.querySelector('.sidebar-search-icon');
@@ -244,18 +265,13 @@ function filterTableByCol(tableId, colIndex, value) {
                 if (match) visibleCount++;
             });
 
-            // Show/hide section dividers based on whether they have visible links after them
-            dividers.forEach(function(div) {
-                let next = div.nextElementSibling;
-                let hasVisible = false;
-                while (next && !next.classList.contains('sidebar-divider')) {
-                    if (next.classList.contains('nav-link') && !next.classList.contains('search-hidden')) {
-                        hasVisible = true;
-                        break;
-                    }
-                    next = next.nextElementSibling;
-                }
-                div.classList.toggle('search-hidden', !hasVisible);
+            // While searching, open every group and hide groups with no matching links
+            nav.classList.toggle('searching', !!q);
+            nav.querySelectorAll('.sidebar-group-items').forEach(function(items) {
+                const hasVisible = !!items.querySelector('.nav-link:not(.search-hidden)');
+                items.classList.toggle('search-hidden', !hasVisible);
+                const toggle = nav.querySelector('.sidebar-group-toggle[data-group="' + items.dataset.group + '"]');
+                if (toggle) toggle.classList.toggle('search-hidden', !hasVisible);
             });
 
             noResult.style.display = (q && visibleCount === 0) ? '' : 'none';

@@ -6,6 +6,8 @@
     <p class="text-muted">{{ t('Welcome back') }}, {{ current_user.full_name or current_user.username }}!</p>
 </div>
 
+{# Farmer promo: only for Farmer Smart subscribers and the super admin #}
+{% if user_plan == 'farmer_monthly' or (current_user.is_admin and current_user.username|lower == 'vinoth') %}
 <div class="row mb-4">
     <div class="col-12">
         <div class="card border-0" style="background: linear-gradient(135deg, rgba(34, 139, 94, 0.1), rgba(43, 108, 176, 0.08)); border: 1px solid rgba(34, 139, 94, 0.14) !important;">
@@ -39,6 +41,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Wealth Pulse — Flagship Financial Health Score -->
 <div class="row mb-4">
