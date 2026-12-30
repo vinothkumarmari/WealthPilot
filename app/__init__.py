@@ -276,7 +276,8 @@ def create_app():
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; "
             "img-src 'self' data: blob: https://*.razorpay.com; "
-            "connect-src 'self' https://*.razorpay.com; "
+            # CDN hosts let the service worker cache styles and fonts for offline use
+            "connect-src 'self' https://*.razorpay.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; "
             "frame-src 'self' https://*.razorpay.com; "
             "form-action 'self' https://*.razorpay.com;"
         )

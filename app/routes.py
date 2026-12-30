@@ -1559,7 +1559,10 @@ def logout():
     logout_user()
     session.clear()
     flash('Logged out successfully.', 'info')
-    return redirect(url_for('main.index'))
+    resp = redirect(url_for('main.index'))
+    # Wipe pages the service worker cached, so finance data isn't readable offline after logout
+    resp.headers['Clear-Site-Data'] = '"cache", "storage"'
+    return resp
 
 
 # ======================== CHANGE PASSWORD ========================

@@ -1,9 +1,12 @@
-const CACHE_NAME = 'mywealthpilot-v3';
+const CACHE_NAME = 'mywealthpilot-v4';
+const OFFLINE_URL = '/static/offline.html';
+const CACHEABLE_ORIGINS = ['https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 // Static assets to cache for offline use
 const STATIC_ASSETS = [
   '/static/css/style.css',
   '/static/js/offline.js',
+  OFFLINE_URL,
   '/static/favicon.svg',
   '/static/icons/icon-192x192.png',
   '/static/icons/icon-512x512.png',
@@ -13,11 +16,15 @@ const STATIC_ASSETS = [
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'
 ];
 
-// Install — cache static assets
+// Install — cache static assets. Same-origin files are required; CDN files are
+// best-effort so one slow or blocked CDN can't stop the worker from installing.
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(STATIC_ASSETS);
+      const local = STATIC_ASSETS.filter(u => u.startsWith('/'));
+      const remote = STATIC_ASSETS.filter(u => !u.startsWith('/'));
+      return cache.addAll(local).then(() =>
+        Promise.allSettled(remote.map(u => cache.add(u))));
     })
   );
   self.skipWaiting();
@@ -42,6 +49,9 @@ self.addEventListener('fetch', event => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
+  // Only handle our own pages and the CDNs we cache; let the browser handle the rest (e.g. Razorpay)
+  if (url.origin !== self.location.origin && !CACHEABLE_ORIGINS.includes(url.origin)) return;
+
   // For API/dynamic pages — network first, cache fallback
   if (url.origin === self.location.origin && !url.pathname.startsWith('/static/')) {
     event.respondWith(
@@ -54,7 +64,9 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        // ignoreVary: pages carry 'Vary: Cookie', which would otherwise never match offline
+        .catch(() => caches.match(event.request, { ignoreVary: true }).then(cached =>
+          cached || (event.request.mode === 'navigate' ? caches.match(OFFLINE_URL) : undefined)))
     );
     return;
   }

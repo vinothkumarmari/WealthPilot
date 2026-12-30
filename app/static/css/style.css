@@ -1272,3 +1272,9 @@ body {
 .progress-bar.bg-accent {
     background-color: var(--accent) !important;
 }
+
+/* Phone-size tap targets (Android app / mobile web): small buttons are hard to tap */
+@media (max-width: 576px) {
+    .btn-sm { min-height: 36px; min-width: 36px; }
+    .table .btn-sm { margin-bottom: 4px; }
+}

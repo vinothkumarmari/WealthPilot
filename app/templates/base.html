@@ -35,11 +35,11 @@
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- DataTables CSS -->
-    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5">
     <!-- CSRF Token for AJAX -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
@@ -508,9 +508,9 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- jQuery + DataTables JS -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.7/js/dataTables.bootstrap5.min.js"></script>
     <script>
     function dismissSubscriptionBanner() {
         const wrap = document.getElementById('subscriptionBannerWrap');
@@ -538,6 +538,8 @@
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof jQuery !== 'undefined' && jQuery.fn.DataTable) {
             jQuery('.wp-datatable').each(function() {
+                // Skip empty tables: a "No data" row with colspan crashes DataTables
+                if (this.querySelector('tbody td[colspan]')) return;
                 if (!jQuery.fn.DataTable.isDataTable(this)) {
                     jQuery(this).DataTable({
                         pageLength: 25,
@@ -548,7 +550,7 @@
                             searchPlaceholder: 'Search...',
                             lengthMenu: 'Show _MENU_',
                             info: 'Showing _START_-_END_ of _TOTAL_',
-                            paginate: { previous: 'â€¹', next: 'â€º' }
+                            paginate: { previous: '‹', next: '›' }
                         },
                         dom: "<'row mb-2'<'col-sm-6'l><'col-sm-6'f>>" +
                              "<'row'<'col-sm-12'tr>>" +

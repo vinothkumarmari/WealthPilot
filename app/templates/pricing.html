@@ -54,7 +54,7 @@
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
                 <img src="{{ url_for('static', filename='favicon.svg') }}" alt="MyWealthPilot" style="width:28px;height:28px;border-radius:6px;vertical-align:middle">
-                Wealth<span style="color: var(--accent-light)">Pilot</span>
+                MyWealth<span style="color: var(--accent-light)">Pilot</span>
             </a>
             <div>
                 {% if current_user.is_authenticated %}
